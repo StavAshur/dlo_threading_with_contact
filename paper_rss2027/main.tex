@@ -44,7 +44,7 @@
 \providecommand*{\papermode}{draft}
 %\providecommand*{\papermode}{submission}
 \newcommand*{\paperid}{[add your ID here]} % OpenReview paper ID (Stage 1)
-\newcommand*{\papertitle}{Elastic Rod Manipulation Using a Contact Point}
+\newcommand*{\papertitle}{Contact Aided Elastic Rod Manipulation}
 
 %% ---------------------------------------------------------------------------
 %% Packages from the RSS template (hyperref is loaded further down, after the
@@ -189,19 +189,9 @@
 \maketitle
 
 \begin{abstract}
-Sensors and devices such as cameras and brushes can be mounted on the tips of
-elastic rods and other deformable linear objects (DLOs), allowing them to be
-inserted into and manipulated within constrained spaces. Using the right
-contact point enables the DLO to reach poses that are infeasible when no
-contact with the environment is acceptable. Such a contact point serves as an
-ad-hoc joint, facilitating direction changes of the DLO's tip that are
-impossible if no collisions are tolerated. In this work, we propose the use of
-haptic sensors to perform manipulation that brings the tip of the DLO to a
-target pose in a constrained environment by utilizing a contact point of the
-DLO with an environment edge.
-\todo{Add 1--2 sentences on the hypotheses and methodology (vision-free tip-pose
-estimation from gripper pose, wrist force/torque, and contact location;
-contact-aware steering) and on the preliminary results.}
+Sensors and devices such as cameras and brushes can be mounted on the tips of elastic rods and other deformable linear objects (DLOs). This extends the reach of these devices, which can then be steered through constrained spaces, and allows a robot to operate on and inspect hard-to-reach targets. However, manipulating elastic rods is difficult. The robot holds only the far end of the rod, and inside enclosed spaces the rod is often hidden from cameras. Manipulation methods typically either avoid contact between the grasped object and the environment, make light contact in the vicinity of a port or an opening when attempting an insertion task, or, in cable routing, make contact between a DLO and fixtures designed specifically to receive it. We instead draw on continuum and soft robotics, where contact is deliberately exploited to change the robot's direction. Unlike a grasped rod, continuum robots are actuated along their length, and their shape can be measured, e.g., by embedded sensors or, in surgical settings, by external imaging. We propose a contact-aided method that steers the tip of a grasped elastic rod to a target without seeing it.
+
+To compensate for the missing actuation, motion primitives use contact with an obstacle edge to reach otherwise impossible tip poses. They slide the contact point along the edge, advance or retract the tip, and rotate the end effector. To compensate for the missing shape sensing, a reinforcement-learning policy selects among these primitives based on proprioception on haptic readings from a wrist force/torque (F/T) sensor and tactile sensors on the gripper. Such readings have been shown, theoretically and in practice, to carry much of the information needed to determine the shape of DLOs in many settings. A camera is used only during training. We will evaluate the method on a robot that steers a Nitinol rod to target tip poses that are unreachable without contact. We will compare it against baselines, and evaluate F/T sensing, tactile sensing, and their combination as policy inputs. An ablation will test whether an explicit tip-pose estimator adds value.
 \end{abstract}
 
 \IEEEpeerreviewmaketitle
