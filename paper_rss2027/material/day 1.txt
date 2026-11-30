@@ -1,0 +1,4 @@
+setup the robot, the pole and ther camera.
+started the calibration prosses:
+1) learned about openCV hand eye calibration libary. its solves the hand eye calibration using rigid transform between a robot and a camera with geometric.
+2) current setup eye to hand - camera is stationary in the room looking at  the robot. started to build the ROS package, there were some issues with the calibration test. a new idea came up is to connect the camera to the second robot hand, therefore it will solve the calibration issue and overole need.

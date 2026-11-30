@@ -1,0 +1,72 @@
+% DLO Research Work Plan - Overleaf-ready single-page document
+% Compile using pdfLaTeX (Overleaf: Menu > Compiler > pdfLaTeX).
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{microtype}
+\usepackage[a4paper,left=50pt,right=50pt,top=36pt,bottom=43pt]{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+\definecolor{mainnavy}{HTML}{263B50}
+\definecolor{accentteal}{HTML}{147F8C}
+\definecolor{subslate}{HTML}{526579}
+\color{mainnavy}
+
+% Small typography helpers for a compact, readable one-page plan.
+\newcommand{\bodyfont}{\fontsize{9.35}{12.05}\selectfont}
+\newcommand{\sectionline}[2]{%
+  \par\vspace{8.0pt}%
+  {\fontsize{9.9}{12}\selectfont\bfseries #1. #2}\par\vspace{3.4pt}%
+}
+\newcommand{\bodytext}[1]{{\bodyfont #1\par}}
+\newcommand{\methodpart}[2]{{\bodyfont\textbf{#1:} #2\par\vspace{1.8pt}}}
+
+\begin{document}
+\vspace*{0pt}
+{\color{accentteal}\rule{30pt}{3pt}}\par\vspace{14pt}
+
+{\color{accentteal}\fontsize{8.25}{10}\selectfont\bfseries RESEARCH WORK PLAN}\par\vspace{5pt}
+{\fontsize{15.7}{18.7}\selectfont\bfseries DLO Tip Pose Estimation}\par\vspace{4pt}
+{\color{subslate}\fontsize{10.8}{13.5}\selectfont Using Robot State, Force/Torque and Environmental Contact}\par\vspace{10pt}
+{\fontsize{8.5}{11.4}\selectfont\bfseries Yuval Cassuto | Research Mentor: Stav Ashur | Academic Supervisor: Prof. Avishai Sintov}\par\vspace{2pt}
+{\color{subslate}\fontsize{8.5}{11.4}\selectfont Tel Aviv University | Research Project for Outstanding Students | Semester A 2026}\par\vspace{5pt}
+
+\sectionline{1}{Introduction}
+\bodytext{Manipulating Deformable Linear Objects (DLOs), such as flexible rods and cables, is challenging because their mechanical properties are difficult to model and cameras may not accurately capture their state. This project contributes to a broader study of angular DLO threading, where the DLO may be hidden from view by the environment or the robot itself.}
+
+\sectionline{2}{State of the Art}
+\bodytext{Previous research has used cameras and force/torque measurements for DLO manipulation and insertion. However, visual state estimation becomes less reliable when the DLO is obstructed, motivating methods that use robot measurements and contact with the environment.}
+
+\sectionline{3}{Gap of Knowledge}
+\bodytext{Estimating the free tip pose of a DLO using robot proprioception, force/torque readings and the contact point between the DLO and the environment remains challenging when visual feedback is unavailable.}
+
+\sectionline{4}{Main Research Question}
+\bodytext{Can the tip pose of a flexible Nitinol rod be accurately predicted using the robot end effector pose, force/torque readings and the environmental contact point, without visual input during prediction?}
+
+\sectionline{5}{Research Goals}
+{\bodyfont
+\begin{enumerate}[leftmargin=11pt,label=\arabic*.,labelsep=3pt,itemsep=0.2pt,parsep=0pt,topsep=0pt]
+\item Prepare the experimental system and collect measurements under different contact and deformation conditions.
+\item Use the collected dataset to train and compare several neural network models.
+\item Evaluate the models on unseen measurements and analyze their prediction errors.
+\end{enumerate}}
+
+\sectionline{6}{Experimental Method}
+\methodpart{System}{The system includes a robotic arm with a gripper and force/torque sensor, a conductive TPU ring that provides angular information about contact with the environment, and an RGBD camera.}
+\methodpart{Data Collection}{The robot will move a Nitinol rod through many configurations involving contact and deformation. Each measurement will include the end effector pose, force/torque readings, contact point information and the actual DLO tip pose. The camera will provide ground truth only. Experiments will begin in 2D and later extend to 3D.}
+\methodpart{Model Training and Evaluation}{Most measurements will be used for training several neural network models. The remaining measurements will be reserved for testing. Predicted tip poses will be compared with camera measurements, and prediction errors will be analyzed across models.}
+\methodpart{Responsibilities}{The student will focus on system integration, experimental design, data collection and analysis. Stav will develop the ROS 1 infrastructure and neural network implementation.}
+
+\sectionline{7}{Potential Challenges and Solutions}
+\bodytext{Possible challenges include sensor noise, inaccurate contact information, synchronization errors and changes in rod deformation. Calibration, synchronized measurements and repeated controlled experiments will help reduce these effects.}
+
+\sectionline{8}{Expected Results}
+\bodytext{The expected outcome is a dataset and a model capable of predicting the tip pose of a gripped DLO using robot proprioception, force/torque measurements and the environmental contact point. Comparing model accuracy will support the selection of a suitable model for future DLO threading and manipulation.}
+
+\end{document}

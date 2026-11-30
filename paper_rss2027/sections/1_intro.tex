@@ -14,45 +14,14 @@ Manipulation of an elastic rods to steer its tip in a constrained space is hard 
 
 Our approach operates in what we call the \emph{edge-contact mode}, in which the rod touches an edge of an environment obstacle at a single point. In this mode, the contact point acts as an ad-hoc joint about which the rod pivots (\cref{fig:teaser}). We define motion primitives that keep the rod in this mode. \emph{Slide} moves the end effector along the edge, \emph{advance} and \emph{retract} move the tip forward or backward along its current direction, and \emph{rotate} turns the end effector about a given axis. A reinforcement-learning (RL) policy selects among these primitives based on proprioception and on haptic readings from a wrist force/torque (F/T) sensor and tactile sensors on the gripper. 
 
-Both analysis and experiments show that haptic sensing carries the information needed to estimate the shape of a DLO, and with it the pose of its tip, without vision. Haptic readings have enabled real-time shape estimation of elastic wires without vision~\cite{mishani2022realtime,ms-lcwrtsemp-23}. [RL JUSTIFICATION: Stav].
-%The manuscript is organized as follows. In Section \ref{sec:related} we give a short survey of the literature on DLO estimation and manipulation, with an emphasis on work using F/T and tactile sensors, and motion planning that utilizes objects in the environment. In Section \ref{sec:Preliminaries} we lay out mathematical notations and define terms required for the next sections and formally describe the problem addressed in this paper. Finally, in Sections \ref{sec:hypotheses}, \ref{sec:method}, and \ref{sec:experiments} we give a detailed account of our hypotheses, algorithmic approach, and the experimental evaluation process designed to gather the evidence that will either prove or refute the hypotheses, respectively. 
-%
-%
-%
-%
+Both analysis and experiments show that haptic sensing carries the information needed to estimate the shape of a DLO, and with it the pose of its tip, without vision. Haptic readings have enabled real-time shape estimation of elastic wires without vision \cite{mishani2022realtime,ms-lcwrtsemp-23}. 
+Three properties of the problem motivate RL. The primitives span the motions that preserve the edge contact, so the action space reduces to a discrete choice of primitive with a few continuous parameters. The transition dynamics, which involve large elastic deflections and frictional contact with the edge, are difficult to model analytically, and model-free RL avoids the need for such a model. Finally, a camera observes the tip during training and provides an accurate reward signal, while the deployed policy relies on proprioceptive and haptic observations only.
+
+
+The manuscript is organized as follows. In Section \ref{sec:related} we give a short survey of the literature on DLO estimation and manipulation, with an emphasis on work using F/T and tactile sensors, and motion planning that utilizes objects in the environment. In Section \ref{sec:Preliminaries} we lay out mathematical notations and define terms required for the next sections and formally describe the problem addressed in this paper. Finally, in Sections \ref{sec:hypotheses}, \ref{sec:method}, and \ref{sec:experiments} we give a detailed account of our hypotheses, algorithmic approach, and the experimental evaluation process designed to gather the evidence that will either support or falsify the hypotheses, respectively. 
 
 
 
-
-
-\begin{outline}
-	
-  \item \textbf{Motivation.} Cameras, brushes, and other tools are mounted on
-    the tips of elastic rods and other DLOs and inserted into constrained
-    spaces, \eg for inspection and repair inside engines~\cite{dong2017slender}.
-    \todo{1--2 more application examples.}
-  \item \textbf{Challenge.} The rod's shape depends on mechanics that are hard
-    to model~\cite{sanchez2018survey}, and once inserted, the rod is hidden by
-    the environment or by the robot itself, so visual state estimation is
-    unreliable.
-  \item \textbf{Key idea.} Contact with the environment is usually avoided.
-    Instead, we use a contact point between the rod and an environment edge as
-    an \emph{ad-hoc joint}: pivoting about it changes the tip direction in ways
-    that are impossible if no collisions are tolerated (\cref{fig:teaser}).
-  \item \textbf{Problem.} Bring the tip of a gripped elastic rod to a target
-    pose in a constrained environment by exploiting a contact with an
-    environment edge, using only haptic sensing (robot proprioception, wrist
-    force/torque, contact location) during execution (\cref{sec:problem}).
-  \item \textbf{Approach.} A sensorized edge reports where the rod touches it;
-    a learned estimator maps gripper pose, wrench, and contact location to the
-    tip pose; a contact-aware controller steers the tip to the target
-    (\cref{sec:method}).
-\end{outline}
-
-% Fig. 1 is defined here, not at the top of the section, so that it lands at
-% the top of the right column of page 1. LaTeX puts a [t] float at the top of
-% the left column (above the abstract) if that column still has room when the
-% float is reached; if this happens after edits, move this block further down.
 \begin{figure}[t]
   \centering
   \figplaceholder{\linewidth}{4.2cm}{%
@@ -65,22 +34,3 @@ Both analysis and experiments show that haptic sensing carries the information n
     without contact.}
   \label{fig:teaser}
 \end{figure}
-
-\begin{outline}
-  \item \textbf{Hypotheses} (\cref{sec:hypotheses}): contact enlarges the set
-    of reachable tip poses (\ref{hyp:reach}); haptic signals suffice to estimate
-    the tip pose without vision (\ref{hyp:estimate}); closed-loop haptic
-    steering reaches targets that contact-free or open-loop strategies miss
-    (\ref{hyp:steer}).
-  \item \textbf{Contributions}:
-    \begin{itemize}
-      \item a formulation of DLO tip manipulation that uses a single
-        environment contact as an ad-hoc joint, with a reachability analysis;
-      \item a vision-free tip-pose estimator that uses proprioception,
-        force/torque, and contact location;
-      \item an experimental methodology and dataset with a Nitinol rod, from
-        planar (2D) to spatial (3D) settings;
-      \item preliminary results on the hypotheses.
-        \todo{Update after the experiments.}
-    \end{itemize}
-\end{outline}

@@ -1,0 +1,23 @@
+What we did today
+Goal. Tell the software where the D435 is on the right arm (which stays still). Then the tip detector’s positions can be used in robot coordinates for the left arm, which will carry the rod.
+Decision. You chose the manual, by-eye method instead of the calibration. The calibration code is written and untested, and stays as a fallback.
+Facts learned.
+The relevant frame is arm_right_link_tool0.
+Joint 7 of the right arm is at about 0.4°.
+The camera was re-leveled, so its tilt is unknown.
+Before re-leveling, the camera looked at the floor along the flange’s negative green (−y) axis. Your ruler offsets then were x 0, y −1.5 cm and z +8.9 cm. Re-measure them now.
+The quaternion you read from RViz was the flange’s orientation in the base frame, not the camera’s, so don’t use it as the camera mount.
+Camera and board. The D435 streams. The board detection worked but was marginal at 640×480 and 1.3 m, so use 1280×720 and bring the board closer. The board is only needed for the calibration fallback.
+Written but never run on the real setup: the capture, compute and publish scripts, the synthetic self-test, the manual mount launch files, and a slider tuner (tune_camera_mount.py) for adjusting the camera pose by eye in RViz.
+Where we stopped
+The sliders did not move the camera frame in RViz. When you’re back, run these three read-only checks first:
+
+rosrun tf tf_echo arm_right_link_tool0 camera_link. The numbers should change as you drag a slider.
+rosnode list. Stop any leftover manual_camera_mount or static_frame_... node.
+In RViz, TF display, then Frames, then camera_link. The parent should be arm_right_link_tool0. Try Reset.
+Paste me the results and we continue. The full procedure (camera, robot state view, RViz displays, sliders, saving the command) is in STATUS.md, step 1 to 6.
+
+Still to do
+Run chmod +x on the scripts and catkin build hand_eye_calibration if you haven’t yet.
+Nothing from this package is committed to git yet. Tell me when you want it committed and pushed.
+All robot moves stay with you at the pendant.
