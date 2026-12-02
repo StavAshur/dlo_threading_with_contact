@@ -9,24 +9,15 @@
 
 \begin{figure}[t]
 	\centering
-	\figplaceholder{\linewidth}{3.4cm}{%
-		\textbf{Fig.~2 (notation).} Edge $\vect{e}(\sigma)$ with frame
-		$(\vect{u},\vect{v},\vec{d})$, contact point at arc lengths $\econ$
-		(edge) and $\scon$ (rod), tangent $\tcon$ with angles $\alpha$ and
-		$\beta$, normal $\vect{n}$, plane $\Pi(\econ)$, free segment of length
-		$L-\scon$, gripper pose $\gpose$, wrench $\wrench$, and tip pose
-		$\tip$. Inset, the virtual chain of \cref{eq:fk} and the primitive
-		that actuates each joint.}
-	\caption{Notation for the edge-contact mode. The contact point acts as an
-		ad-hoc joint, and the tip moves as the end of a virtual chain with two
-		prismatic and two revolute joints.}
+	\includegraphics{notation.pdf}
+	\caption{Notation for the edge-contact mode. The gripper $\ee$, with pose $\gpose$ and F/T reading $\wrench$, grasps the rod $\rod$ at $\rodX{0}$. The rod presses against the edge $\edge$, which runs from $u$ to $v$ along $\vec{d}$, at the contact point $p=\edgeX{m}=\rodX{\ell}$, where its tangent is $\tang$. The free segment, of length $L-\ell$, is straight, so $p$ and $\tang$ determine the tip pose $(\ptip,\ttip)$ by \cref{eq:fk}. Here the rod lies in the plane through $p$ perpendicular to $\edge$, and the dashed lines mark the cross-section of the obstacle in that plane.}
 	\label{fig:notation}
 \end{figure}
 
 \subsection{Geometric settings}
 \label{sec:prelim:setup}
 
-Let $\rod$ be a an inextensible, isotropic Kirchhoff rod of length $L$ that is straight at rest~\cite{bretl2014quasistatic}. We parameterize $\rod$ by the arc length parameter $s\in[0,L]$, and define the arc length operator $\rodX{s}:[0,L] \mapsto \rod$ mapping a value of $s$ to a point on $\rod$. The endpoint $\rodX{0}$ is grasped by a robot's endeffector gripper $\ee$, and we call the opposite endpoint $\rodX{L}$ the tip of $\rod$, and denote it $\tip$. In the following, we express all poses in the base frame of the robot.
+Let $\robot$ be a robot capable of grasping and manipulation. Let $\rod$ be a an inextensible, isotropic Kirchhoff rod of length $L$ that is straight at rest~\cite{bretl2014quasistatic}. We parameterize $\rod$ by the arc length parameter $s\in[0,L]$, and define the arc length operator $\rodX{s}:[0,L] \mapsto \rod$ mapping a value of $s$ to a point on $\rod$. The endpoint $\rodX{0}$ is grasped by $\robot$'s endeffector gripper $\ee$, and we call the opposite endpoint $\rodX{L}$ the tip of $\rod$, and denote it $\tip$. In the following, we express all poses in the base frame of $\robot$.
 
 
 A pose of $\ee$ is a 6 dimensional point in $\SE{3}$, where as we treat a pose of the tip $\tip$ to be a 5 dimensional point $(\ptip,\ttip) \in \R^3 \times S^2$, where $S^d$ is the $(d+1)$-dimensional sphere, meaning that we are indifferent to changes in the roll of the tip.      
@@ -42,12 +33,12 @@ For the analysis in this section, we neglect gravity and friction at the contact
 \subsection{Sensing and the edge-contact mode}
 \label{sec:prelim:mode}
 
-At each decision step $k$, the robot observes $\vect{o}_k=(\gpose(k),\wrench(k))$. The gripper pose comes from the joint encoders, and $\wrench=(\vect{f},\vect{\tau})\in\R^6$ is the wrench measured by a wrist F/T sensor.
+At each decision step $k$, $\robot$ observes $\vect{o}_k=(\gpose(k),\wrench(k))$. The gripper pose comes from the joint encoders, and $\wrench=(\vect{f},\vect{\tau})\in\R^6$ is the wrench measured by a wrist F/T sensor.
 
-The rod is in the \emph{edge-contact mode} when it touches the environment only at a single point $p$, which call the contact point, and presses against the edge with a positive force. $p$ can also be defined as $\rod \cap \edge$, and ??? the equalities $\edgeX{m} = p = \rodX{\ell}$. We denote the rod's tangent at $p$ by $\tang$. Due to our assumptions we get that $\tang$ uniquely determines $\tip$, as the free segment $\{\rodX{s}~:~s\in(\ell,L]\}$ carries no load, so it is a straight line segment, leading to the equalities
+The rod is in the \emph{edge-contact mode} when it touches the environment only at a single point $p$, which we call the contact point, and presses against the edge with a positive force. For the rest of the paper we assume that the contact is between $\rod$ and $\edge$. $p$ can also be defined as $\rod \cap \edge$, and we can then define the parameter values $m$ and $\ell$ to be the values such that $\edgeX{m} = p = \rodX{\ell}$. We denote the rod's tangent at $p$ by $\tang$. Due to our assumptions we get that $p, \ell$ and $\tang$ uniquely determine $\tip$, as the free segment $\{\rodX{s}~:~s\in(\ell,L]\}$ carries no load, so it is a straight line segment, leading to the equalities
 
 \begin{equation}
-	\ptip=\vect{e}(\econ)+(L-\scon)\,\tcon,\qquad \ttip=\tcon,
+	\ptip=p+\tang(L-\ell)\,\qquad \ttip=\tang,
 	\label{eq:fk}
 \end{equation}
 
@@ -57,39 +48,56 @@ The rod is in the \emph{edge-contact mode} when it touches the environment only 
 %\end{equation}
 %where $\alpha\in(0,\pi)$ is the angle between the rod and the edge, and $\beta$ is the angle about the edge of the plane spanned by $\vec{d}$ and $\tcon$. We call $\vect{q}=(\econ,\scon,\alpha,\beta)$ the configuration of the rod in this mode.
 
-however the grasped segment $s\in[0,\scon]$ bends. \Cref{eq:tangent,eq:fk} are the forward kinematics of a virtual serial chain with four joints, a prismatic joint along the edge ($\econ$), a revolute joint about the edge ($\beta$), a revolute joint about the normal $\vect{n}=\cos\beta\,\vect{v}-\sin\beta\,\vect{u}$ of the plane spanned by $\vec{d}$ and $\tcon$ ($\alpha$), and a prismatic joint along the rod ($L-\scon$). This is the precise sense in which the contact point acts as an \emph{ad-hoc joint}, a pivot that the rod does not have without contact.
-
-The configuration has four degrees of freedom (DoF), and the gripper has six. The two remaining gripper DoF are the magnitude of the contact force, which sets how much the grasped segment bends, and the roll of the rod about its tangent. Neither moves the tip, so each tip pose in this mode is realized by a two-parameter family of gripper poses with different wrenches.
+%however the grasped segment $s\in[0,\scon]$ bends. \Cref{eq:tangent,eq:fk} are the forward kinematics of a virtual serial chain with four joints, a prismatic joint along the edge ($\econ$), a revolute joint about the edge ($\beta$), a revolute joint about the normal $\vect{n}=\cos\beta\,\vect{v}-\sin\beta\,\vect{u}$ of the plane spanned by $\vec{d}$ and $\tcon$ ($\alpha$), and a prismatic joint along the rod ($L-\scon$). This is the precise sense in which the contact point acts as an \emph{ad-hoc joint}, a pivot that the rod does not have without contact.
+%
+%The configuration has four degrees of freedom (DoF), and the gripper has six. The two remaining gripper DoF are the magnitude of the contact force, which sets how much the grasped segment bends, and the roll of the rod about its tangent. Neither moves the tip, so each tip pose in this mode is realized by a two-parameter family of gripper poses with different wrenches.
 
 \subsection{Problem statement}
 \label{sec:prelim:problem}
 
-Let $\Tfree$ be the set of tip poses that the robot can reach while the rod touches nothing. Without contact, the tip pose is a function of the gripper pose alone, so the reach of the robot and the obstacles limit $\Tfree$. Let $\Tec$ be the set of tip poses that the robot can reach in the edge-contact mode within its joint limits, without other collisions, and within the elastic range of the rod. The error of a tip pose $(\vect{p},\vect{t})$ with respect to a target $(\vect{p}^*,\vect{t}^*)$ consists of the position error $\|\vect{p}-\vect{p}^*\|$ and the direction error, which is the angle between $\vect{t}$ and $\vect{t}^*$.
+Let $\Tfree$ and $\Tec$ be the set of tip poses that $\robot$ can reach while $\rod$ is not pressed against any obstacle in $E$, and the set of tip poses that $\robot$ can reach in the edge-contact mode respectively.  
 
-\begin{problem}[Contact-aided tip steering]\label{prob:steering}
-	Given the pose and length of the edge and a target tip pose $\tgoal\in\Tec\setminus\Tfree$, find gripper motions that bring the tip to within position error $\epsilon_p$ and direction error $\epsilon_\theta$ of $\tgoal$ without other collisions, using only the observations $\vect{o}_k$ during execution. Camera measurements of $\tip$ are available during training.
+\begin{figure}[t]
+	\centering
+	\subfloat[$\Tec=\emptyset$\label{fig:cases:empty}]{%
+		\includegraphics[page=1,width=0.32\linewidth]{edge_contact_cases.pdf}}\hfill
+	\subfloat[$\emptyset\neq\Tec\subseteq\Tfree$\label{fig:cases:subset}]{%
+		\includegraphics[page=2,width=0.32\linewidth]{edge_contact_cases.pdf}}\hfill
+	\subfloat[$\Tec\setminus\Tfree\neq\emptyset$\label{fig:cases:gain}]{%
+		\includegraphics[page=3,width=0.32\linewidth]{edge_contact_cases.pdf}}
+	\caption{Top views of examples of the three cases of the observation in \cref{sec:prelim:problem}. The robot base is on the left, the dashed arc bounds the reach of the gripper, the rod is blue, and the gray square is a thin vertical obstacle whose vertical edge, a vertex in this view, is $\edge$. (a)~The edge is beyond the reach of the rod. (b)~A short rod presses against an obstacle near the base at the contact point (red). A straight rod (dashed) reaches the same tip pose from a gripper pose (gray) within reach. (c)~A rod longer than the arm presses against the edge so that its tip points at the base. A straight rod would need a gripper pose (red cross) beyond the reach of the robot.}
+	\label{fig:cases}
+\end{figure}
+
+\begin{observation}
+	If $\robot$ is a standard 6 or 7 degrees of freedom fixed-base manipulator arm, then, depending on on the configuration of $E$ and choice of $\edge$ we can have $\Tec = \emptyset$, $\emptyset \neq \Tec \subseteq \Tfree$ or $\Tec \cap \Tfree \neq \emptyset$. 
+\end{observation}
+ 
+ \begin{IEEEproof}[Proof sketch]
+ 	Without gravity, a rod that nothing presses against is straight, so a tip pose $(\ptip,\ttip)$ is in $\Tfree$ only if the gripper can hold the rod at $\ptip-L\ttip$ along $\ttip$. The first case occurs when $\edge$ is beyond the reach of the rod (\cref{fig:cases:empty}). The second occurs when the rod is short and $\edge$ is well within the reach of the arm. For every pose in $\Tec$, the gripper can then hold a straight rod that passes through the contact point and reaches the same tip pose (\cref{fig:cases:subset}). Note that in this case $\rod$ touches $\edge$ but is not pressed against it, that is, no force is activated. An example of the third case is when $\rod$ is longer than the reach of the arm. A tip pose that points at the base is then not in $\Tfree$ but the gripper can reach it by pressing the rod against an edge behind the tip (\cref{fig:cases:gain}).
+ \end{IEEEproof}
+
+Reaching a pose from here on end means reaching it within a margin of error, as real-world conditions like rod deformities, gravity, and sensor noise, will not allow perfect execution. The error of a tip pose $\tip = (\ptip,\ttip)$ with respect to a target $\tgoal = (\ptip^*,\ttip^*)$ consists of the position error $\perr = \|\ptip-\ptip^*\|$ and the direction error, which is the angle between $\terr = \ttip$ and $\ttip^*$.
+
+
+\begin{problem}\label{prob:steering}
+	Given the pose and length of $\edge$, an initial state in which $\rod$ is in the edge-contact mode with $\edge$, and a target tip pose $\tgoal\in\Tec\setminus\Tfree$ that can be reached from this state without leaving the mode, find gripper motions that keep $\rod$ in the mode and bring the tip to with position error $\perr \leq \varepsilon_p$ and direction error $\terr \leq \varepsilon_\theta$ of $\tgoal$ without collisions between $\robot$ and $E$, using only the observations $\vect{o}_k$ during execution. 
 \end{problem}
 
-\subsection{Motion primitives}
-\label{sec:prelim:primitives}
 
-A motion primitive $a=(m,\vect{\theta})$ is a gripper motion of type $m$ with continuous parameters $\vect{\theta}$, which \cref{sec:method} specifies. The five types keep the rod in the edge-contact mode, and each one actuates joints of the virtual chain. \emph{Slide} translates the gripper along $\vec{d}$ and changes $\econ$. \emph{Advance} and \emph{retract} move the tip forward and backward along $\ttip$, which decreases and increases $\scon$. \emph{Rotate} turns the gripper about the axis $\vect{n}$ through the contact point and changes $\alpha$. \emph{Apex shift} translates the gripper within the plane of the bent grasped segment, which changes its bend. When the rod is perpendicular to the edge, apex shift changes $\beta$ (see below). A policy $\pi$ selects the next primitive from the observations.
-
-Two properties of the edge-contact mode yield a scheme for reaching a target. First, slide and rotate move the whole rod rigidly, by a translation along the edge and by a rotation about $\vect{n}$, which is the direction of the contact force. Both therefore map equilibria to equilibria, and in every state, slide changes only $\econ$ and rotate changes only $\alpha$. Second, planes perpendicular to the edge are invariant. Let $\Pi(\sigma)$ be the plane perpendicular to the edge through $\vect{e}(\sigma)$. If the rod lies in $\Pi(\econ)$, so $\alpha=\pi/2$, then the contact force, which is perpendicular to the edge, also lies in $\Pi(\econ)$. As the gripper translates within this plane, the grasped segment bends as a planar elastica, and apex shift changes $\beta$ and $\scon$ while $\econ$ and $\alpha$ stay fixed.
-
-A target $\tgoal=(\ptip^*,\ttip^*)\in\Tec$ determines its configuration $\vect{q}^*=(\sigma^*,\scon^*,\alpha^*,\beta^*)$ uniquely through \cref{eq:tangent,eq:fk}. Its contact point $\vect{e}(\sigma^*)$ is where the line through $\ptip^*$ along $\ttip^*$ meets the edge, $\scon^*=L-\|\ptip^*-\vect{e}(\sigma^*)\|$, and $(\alpha^*,\beta^*)$ are the angles of $\ttip^*$. The scheme has three phases. (i) In a low-force state, in which the rod is nearly straight and moves almost rigidly, slide, rotate, and advance or retract place the rod in the plane $\Pi(\sigma^*)$, with $\econ=\sigma^*$ and $\alpha=\pi/2$. This plane is uniquely defined by the target and the edge. (ii) Apex shift bends the rod within $\Pi(\sigma^*)$ until $\beta=\beta^*$ and $\scon=\scon^*$. (iii) Rotate turns the bent rod until $\alpha=\alpha^*$. This phase is not needed when the target direction is perpendicular to the edge. Under the assumptions above, the scheme reaches every target in $\Tec$ for which the gripper motions it prescribes are within the reach of the robot, avoid other collisions, and keep the rod within its elastic range. \ref{hyp:reach} is based on this scheme.
 
 \subsection{Hypotheses}
 \label{sec:prelim:hypotheses}
 
-We now state the hypotheses previewed in \cref{sec:intro}. \Cref{sec:experiments} describes how each one is supported or falsified.
+We now state the hypotheses previewed in \cref{sec:intro}. In \Cref{sec:experiments} we describe the experiment that will generate the evidence supporting or falsifying each one.
+
 
 \begin{hypothesis}[Tip-pose estimation]\label{hyp:estimate}
-%	In the edge-contact mode, the wrist F/T readings and the gripper pose carry enough information to estimate the tip pose. An estimator $\that=f(\vect{o}_k)$ trained with camera labels reaches a mean error of at most \SI{1}{\centi\metre} in position and \SI{5}{\degree} in direction on held-out data.
+	In the edge-contact mode, a model learned with camera labels estimates the tip pose from proprioception and F/T readings, $\hat{\tip}_k=f(\vect{o}_k)$, with a mean position error below \SI{1}{\centi\metre} and a mean direction error below \SI{5}{\degree} on held-out data.
 \end{hypothesis}
 
 \begin{hypothesis}[Reachability by primitives]\label{hyp:reach}
-	Almost every tip pose in $\Tec$ can be reached by a sequence of motion primitives from an initial configuration in the edge-contact mode. We consider \ref{hyp:reach} supported if such sequences bring the tip to within $(\epsilon_p,\epsilon_\theta)$ of more than 95\% of the target poses sampled from a region $\mathcal{T}\subseteq\Tec$. \stav{HYPOTHESIS: define the region $\mathcal{T}$}
+	Almost every tip pose in $\Tec$ can be reached by a sequence of motion primitives from an initial configuration in the edge-contact mode. We consider \ref{hyp:reach} supported if such sequences bring the tip to within $(\epsilon_p,\epsilon_\theta)$ of more than 95\% of the target poses sampled from a region $\mathcal{T}\subseteq\Tec$ defined in \Cref{sec:experiments}. \stav{HYPOTHESIS: define the region $\mathcal{T}$}
 \end{hypothesis}
 
 \begin{hypothesis}[RL steering]\label{hyp:steer}

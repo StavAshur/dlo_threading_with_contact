@@ -150,21 +150,25 @@
   {\par\smallskip}
 \newtheorem{problem}{Problem}
 \crefname{problem}{Problem}{Problems}
+\newtheorem{observation}{Observation}
+\crefname{observation}{Observation}{Observations}
 
 %% ---------------------------------------------------------------------------
 %% Notation
 %% ---------------------------------------------------------------------------
 
-\newcommand{\tgoal}{tgoal}
+
 
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\rod}{D}
+\newcommand{\robot}{r}
 \newcommand{\rodX}[1]{\rod(#1)}
 \newcommand{\edge}{\mathcalb{e}}
 \newcommand{\edgeX}[1]{\edge(#1)}
 \newcommand{\tip}{\mathcalb{t}}
+\newcommand{\tgoal}{\tip^*}
 \newcommand{\ee}{\mathcalb{g}}
-\newcommand{\tang}{\dot{\rodX{\ell}}}
+\newcommand{\tang}{\dot{\rod}\left(\ell\right)}
 \newcommand{\SE}[1]{\mathrm{SE}(#1)}
 \newcommand{\SO}[1]{\mathrm{SO}(#1)}
 %\newcommand{\vect}[1]{\vec{#1}}
@@ -176,6 +180,8 @@
 \newcommand{\wrench}{\vect{w}}                      % wrist F/T reading (f, tau)
 \newcommand{\ptip}{\vect{p}_{\mathrm{tip}}}         % tip position
 \newcommand{\ttip}{\vect{t}_{\mathrm{tip}}}         % tip direction (unit tangent)
+\newcommand{\perr}{\vect{p}_{\mathrm{err}}}         % tip position
+\newcommand{\terr}{\vect{t}_{\mathrm{err}}}         % tip direction
 \newcommand{\econ}{\sigma_{\mathrm{c}}}             % contact arc length along the edge
 \newcommand{\scon}{s_{\mathrm{c}}}                  % contact arc length along the rod
 \newcommand{\tcon}{\vect{t}_{\mathrm{c}}}           % rod tangent at the contact point

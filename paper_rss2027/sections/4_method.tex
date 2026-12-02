@@ -1,79 +1,89 @@
 %% ============================================================================
-%% V. Methodology                                             target: ~1.3 pages
+%% IV. Methodology                                            target: ~1.3 pages
 %% Stage 1: the methodology must be fully developed, including the specific
 %% design choices in the system architecture and the experiments.
+%% Contents: the contact configuration, the motion primitives, the reaching
+%% scheme behind H2, the tip-pose estimator (H1), the RL policy and the
+%% inverse-Jacobian baseline (H3). Notation follows Sec. III.
 %% ============================================================================
 \section{Methodology}
 \label{sec:method}
 
+Our method has three components (\cref{fig:pipeline}). Motion primitives move the gripper while keeping the rod in the edge-contact mode, and a scheme built from them shows how sequences of primitives reach $\Tec$ (\ref{hyp:reach}). A learned estimator maps each observation $\vect{o}_k$ to a tip-pose estimate $\hat{\tip}_k$ (\ref{hyp:estimate}). An RL policy selects the next primitive and its parameters from the observation and the estimate, and we compare it against an inverse-Jacobian controller (\ref{hyp:steer}). A camera observes the tip during data collection and training only. It provides the labels for the estimator and for the deformation model of the baseline, and the rewards for the policy. During execution, all components use only $\vect{o}_k$ and the known edge.
+
 \begin{figure}[t]
-  \centering
-  \figplaceholder{\linewidth}{3.2cm}{%
-    \textbf{Fig.~3 (pipeline).} Inputs $\gpose$, $\wrench$, $\cpt$
-    $\rightarrow$ tip-pose estimator $\rightarrow$ $\tposehat$ $\rightarrow$
-    contact-aware steering $\rightarrow$ gripper motion command.}
-  \caption{Overview of the approach.}
-  \label{fig:pipeline}
+	\centering
+	\figplaceholder{\linewidth}{3.2cm}{%
+		\textbf{Fig.~4 (pipeline).} Execution (solid arrows) $\vect{o}_k=(\gpose,\wrench)$
+		$\rightarrow$ estimator $f$ $\rightarrow$ $(\hat{m},\hat{\ell},\hat{\vect{t}}_{\mathrm{tip}})$
+		$\rightarrow$ \cref{eq:fk} $\rightarrow$ $\hat{\tip}_k$ $\rightarrow$ policy $\pi$
+		(with $\tgoal$) $\rightarrow$ primitive $a_k$ $\rightarrow$ gripper motion.
+		Training only (dashed arrows) camera $\rightarrow$ tip labels for $f$ and
+		$J_\psi$, rewards for $\pi$.}
+	\caption{Overview of the method. During execution, the estimator and the policy use only the gripper pose and the wrist F/T readings. The camera is used only during data collection and training, to label tip poses and to compute rewards.}
+	\label{fig:pipeline}
 \end{figure}
 
-\subsection{Contact as an ad-hoc joint}
-\label{sec:method:reach}
-\begin{outline}
-  \item Model the rod as a quasi-static Kirchhoff rod~cite{bretl2014quasistatic};
-    the edge contact is a point constraint that transmits force but no moment,
-    \ie a passive joint whose location along the rod, $s_{\mathrm{c}}$, changes
-    as the rod is fed over the edge.
-  \item Compute $\Rfree$ and $\Rcon$ by sampling gripper poses in simulation
-    (\eg with discrete elastic rods~cite{bergou2008der}) and validate on
-    hardware; this tests \ref{hyp:reach}.
-  \item \todo{Analytic result for the planar case (elastica)? Bound on the
-    achievable change in tip direction as a function of clearance.}
-\end{outline}
+\subsection{Contact configuration}
+\label{sec:method:config}
 
-\subsection{Sensorized edge}
-\label{sec:method:edge}
-\begin{outline}
-  \item Conductive TPU ring around the opening that reports contact and the
-    angular contact location $\cang$ along the ring.
-    \todo{Sensing principle, resolution, latency, calibration.}
-  \item Design choice: measure the contact location directly instead of
-    inferring it from kinematics or wrench (\cf~cite{bajo2012kinematics}), to
-    isolate the value of contact information (\ref{hyp:estimate}).
-\end{outline}
+By \cref{eq:fk}, a tip pose in the edge-contact mode is determined by the contact point $p=\edgeX{m}$, its arc length $\ell$ along the rod, and the tangent $\tang$, which equals $\ttip$. We call $(m,\ell,\ttip)$ the \emph{contact configuration}. It has four DoF, one fewer than a tip pose, because the line through $\ptip$ along $\ttip$ must cross the edge. In this sense the contact point is an ad-hoc joint with two translational DoF, along the edge and along the rod, and two rotational DoF. Conversely, \cref{eq:fk} maps a target $\tgoal=(\ptip^*,\ttip^*)$ to a unique contact configuration $(m^*,\ell^*,\ttip^*)$, where $\edgeX{m^*}=\ptip^*-(L-\ell^*)\ttip^*$ is the point at which the line through $\ptip^*$ along $\ttip^*$ crosses the edge. Hence a target can be in $\Tec$ only if $\ttip^*$ is not parallel to $\edge$ and this line crosses $\edge$ at most $L$ behind $\ptip^*$.
 
-\subsection{Haptic tip-pose estimation}
+Since we neglect friction, the contact force is normal to both the edge and the rod, along $\vec{n}=\vec{d}\times\tang/\|\vec{d}\times\tang\|$. We denote by $\Pi(m)$ the plane through $\edgeX{m}$ perpendicular to $\edge$.
+
+\subsection{Motion primitives}
+\label{sec:method:primitives}
+
+A motion primitive $a=(c,\theta)$ is a quasi-static gripper motion of type $c\in\{$slide, advance, retract, rotate, apex shift$\}$ with a bounded parameter $\theta$.
+\emph{Slide} translates the gripper by $\theta\in\R$ along $\vec{d}$. It moves the whole rod rigidly along the edge and changes only $m$.
+\emph{Advance} and \emph{retract} translate the gripper by $\theta>0$ forward or backward along $\tang$. In a \emph{low-force state}, in which the rod presses lightly against the edge and is nearly straight, this moves the tip along $\ttip$ and changes only $\ell$.
+\emph{Rotate} turns the gripper by an angle $\theta\in\R$ about the axis through $p$ along $\vec{n}$, which is orthogonal to the plane spanned by the edge and the rod. It turns the whole rod rigidly about $p$ and changes only the angle between $\tang$ and $\vec{d}$.
+\emph{Apex shift} translates the gripper, without rotating it, by $\theta\in\R^2$ within the plane through $p$ spanned by $\tang$ and $\vec{n}$. It moves the apex of the bent grasped segment, which changes $\ell$ and $\tang$.
+
+Slide needs only the known edge. The other primitives also need $p$ and $\tang$. In a low-force state the rod is straight, so both follow from the gripper pose and the edge. Otherwise we take them from the estimator of \cref{sec:method:estimation}, which outputs a contact configuration, and during data collection we take them from the camera. Errors in $p$ or $\tang$ make a primitive change other parts of the contact configuration as well, and the closed-loop policy corrects them. Each primitive is executed as a slow Cartesian gripper path that is checked for collisions with the known obstacle. Execution stops when the measured force $\|\vect{f}\|$ drops below $f_{\min}$, which indicates lost contact, or exceeds $f_{\max}$, which protects the elastic range of the rod and the sensor.
+
+\subsection{A reaching scheme}
+\label{sec:method:scheme}
+
+Two properties of the edge-contact mode yield a scheme that reaches a target with primitives, and \ref{hyp:reach} is based on this scheme. First, slide and rotate move the rod rigidly, by a translation along the edge and by a rotation about the line of action of the contact force. Both therefore map equilibria to equilibria, even when the rod is bent. Slide does not change $\tang$, and rotate turns $\tang$ within the plane spanned by $\vec{d}$ and $\tang$. In a low-force state, advance and retract do not change $\tang$ either. Hence the low-force primitives cannot change the orientation about the edge of the plane spanned by $\vec{d}$ and $\tang$. Only apex shift, which bends the rod, changes it.
+Second, $\Pi(m)$ is invariant under apex shift. If the rod lies in $\Pi(m)$, then $\vec{n}$ lies in $\Pi(m)$ too, apex shift translates the gripper within $\Pi(m)$, and the grasped segment bends as a planar elastica in $\Pi(m)$, as long as this planar equilibrium is stable. Apex shift then changes $\ell$ and the direction of $\tang$ within $\Pi(m)$, while $m$ stays fixed and $\tang$ stays perpendicular to the edge.
+
+Let $(m^*,\ell^*,\ttip^*)$ be the contact configuration of $\tgoal$, and let $\vect{t}_\perp^*$ be the unit vector along the projection of $\ttip^*$ on $\Pi(m^*)$. The scheme has three phases.
+(i)~In a low-force state, slide, rotate, and advance or retract place the straight rod in $\Pi(m^*)$, with the contact point at $\edgeX{m^*}$ and a suitable $\ell$. This plane is uniquely defined by the target and the edge.
+(ii)~Apex shift bends the rod within $\Pi(m^*)$ until $\tang=\vect{t}_\perp^*$ and $\ell=\ell^*$.
+(iii)~Rotate turns the bent rod about $\vec{n}$ until $\tang=\ttip^*$, and by \cref{eq:fk} the tip is then at $\tgoal$. This phase is skipped when $\ttip^*$ is perpendicular to the edge.
+Under the assumptions of \cref{sec:preliminaries}, the scheme reaches every target in $\Tec$ for which the prescribed gripper motions are within reach and collision-free, the rod stays within its elastic range, and the bend of phase (ii) is feasible. By the first property, this bend must turn $\tang$ from the direction of the straight rod at the end of phase (i) to $\vect{t}_\perp^*$. Since the edge can only push the rod, the bend must also wrap the rod around the edge.
+
+\subsection{Tip-pose estimation}
 \label{sec:method:estimation}
-\begin{outline}
-  \item Learn $f_{\theta}:\vect{o}_t\mapsto\tposehat$ from data collected on
-    the real system (\cref{sec:experiments}); camera ground truth is used only
-    as training labels.
-  \item Inputs: $\gpose$, the tared and gravity-compensated wrench $\wrench$,
-    the contact state, and $\cang$. Outputs: tip position and direction
-    ($(x,y,\theta)$ in the planar case).
-  \item Candidate models to compare: MLP; a temporal model over a short history
-    (\eg 1D-CNN or GRU) to capture friction and hysteresis; a physics-informed
-    model that learns a residual on top of a rod-model
-    prediction~cite{mishani2022realtime}. \todo{Final list of models.}
-  \item Loss: weighted position and orientation error; uncertainty from an
-    ensemble to gate the controller. \todo{Decide.}
-\end{outline}
 
-\subsection{Contact-aware steering}
-\label{sec:method:steering}
-\begin{outline}
-  \item Phases: (i) approach and make contact at a chosen edge location;
-    (ii) pivot about the contact to rotate the tip direction; (iii) feed the
-    rod to translate the tip to $\tposegoal$.
-  \item Closed loop on $\tposehat$: local Jacobian-based servoing (Jacobian
-    estimated online or from the learned model), with limits on contact force
-    and rod curvature. \todo{Alternative: sampling-based planning in simulation
-    with feedback correction.}
-\end{outline}
+The estimator $f$ of \ref{hyp:estimate} rests on the following observation.
 
-\subsection{Implementation}
-\label{sec:method:implementation}
-\begin{outline}
-  \item ROS~1 (Noetic) with MoveIt for motion planning; synchronized logging of
-    joint states, wrench, contact signal, and camera frames.
-    \todo{Synchronization method and rates.}
-\end{outline}
+\begin{observation}\label{obs:ft}
+	Under the assumptions of \cref{sec:prelim:setup}, for a rod in quasi-static equilibrium with known stiffness, the observation $\vect{o}_k$ determines the tip pose in the edge-contact mode.
+\end{observation}
+
+\begin{IEEEproof}[Proof sketch]
+	The grasped segment $\{\rodX{s}~:~s\in[0,\ell]\}$ is loaded only at its ends, by the gripper and by the contact force. As for a rod grasped at both ends~\cite{bretl2014quasistatic}, its shape is therefore the solution of the Kirchhoff rod equations integrated from $s=0$, with initial conditions given by $\gpose$ and by $\wrench$ transformed to $\rodX{0}$. The contact point $p$ is the first point of this solution that lies on $\edge$, which gives $\ell$ and $\tang$, and \cref{eq:fk} gives the tip pose.
+\end{IEEEproof}
+
+\Cref{obs:ft} holds only for the idealized rod. Gravity bends the real rod, friction at the edge adds force components along the edge and along the rod, the sensor is noisy and drifts, and the stiffness is known only approximately. We therefore learn $f$ from data instead of integrating the rod model, and \ref{hyp:estimate} tests whether the F/T readings of the real rod still determine its tip pose.
+
+The estimator $f$ is a neural network with a structured output. It predicts a contact configuration $(\hat{m},\hat{\ell},\hat{\vect{t}}_{\mathrm{tip}})$, normalizes $\hat{\vect{t}}_{\mathrm{tip}}$ to unit length, and computes $\hat{\tip}_k$ by \cref{eq:fk}. Every estimate is therefore consistent with the edge-contact mode, and the primitives obtain the contact point and the tangent they need. The inputs are $\gpose(k)$ and $\wrench(k)$, where $\wrench$ is compensated for the weight of the gripper and tared before each episode with the rod out of contact. Training minimizes $\|\hat{\vect{p}}_{\mathrm{tip}}-\ptip\|^2+\lambda\,(1-\hat{\vect{t}}_{\mathrm{tip}}\cdot\ttip)$ over samples $(\gpose,\wrench,\tip)$ in which the camera labels the tip pose. The robot collects these samples by executing random sequences of primitives from random initial states in the edge-contact mode. We split the samples by sequence, so that held-out samples come from unseen sequences.
+
+\subsection{RL policy}
+\label{sec:method:policy}
+
+We formulate steering as a Markov decision process over the decision steps $k$. The policy $\pi$ observes $\vect{x}_k=(\vect{o}_k,\hat{\tip}_k,\tgoal)$ and outputs a primitive $a_k=(c_k,\theta_k)$. This action space is parameterized, with a discrete type and continuous parameters, as in RL over primitives for assembly~\cite{vuong2021learning,zhang2022learning} and manipulation~\cite{nasiriany2022augmenting}. The reward is computed from the camera. With $\perr(k)$ and $\terr(k)$ the position and direction errors of \cref{sec:prelim:problem} after step $k$,
+\begin{equation}
+	r_k=-\frac{\perr(k)}{\varepsilon_p}-\frac{\terr(k)}{\varepsilon_\theta}+R_{\mathrm{s}}\,\mathbf{1}_{\mathrm{s}}(k)-R_{\mathrm{f}}\,\mathbf{1}_{\mathrm{f}}(k),
+	\label{eq:reward}
+\end{equation}
+where $\mathbf{1}_{\mathrm{s}}$ indicates success, with both errors within tolerance, and $\mathbf{1}_{\mathrm{f}}$ indicates failure, which is lost contact, a force above $f_{\max}$, or a collision. An episode ends on success, on failure, or after $K$ primitives. Between episodes, a scripted reset that uses the camera brings the rod to a random initial state in the edge-contact mode.
+
+We train $\pi$ on the real robot, because no robust and computationally efficient model of a rod in forceful contact is available for simulation. Two choices make real-world training tractable. First, each action is a whole primitive, so an episode takes few decisions. Second, we use an off-policy algorithm with a two-level policy that selects the primitive type and then its parameters, as in~\cite{nasiriany2022augmenting}. Its replay buffer reuses every real transition, including the random sequences collected for the estimator, whose rewards we compute from the logged camera poses. The critic, which is used only during training, also receives the tip pose from the camera. \todo{cite the asymmetric actor-critic, pinto2018asymmetric, once it is in the bib} The policy acts through the same estimator-based primitive frames during training and execution, so it learns to correct their errors.
+
+\subsection{Baseline}
+\label{sec:method:baseline}
+
+The baseline is an inverse-Jacobian controller with a learned deformation model, a common approach to DLO manipulation~\cite[Secs.~4.1.2 and~4.2.1]{caporali2026robotic}. A network $J_\psi(\vect{o}_k)$ outputs a $5\times6$ Jacobian that maps a small gripper displacement $\delta\vect{g}\in\R^6$ to the resulting change in the tip position and direction. As in~\cite{yu_global_2023}, the model is global and learned offline, here from consecutive samples of the estimator dataset, by regressing the observed change in the tip pose on $J_\psi\,\delta\vect{g}$. At step $k$, the controller moves the gripper by $\delta\vect{g}_k=\eta\,J_\psi^{+}\vect{e}_k$, clipped to a maximum step, where $J_\psi^{+}$ is the pseudo-inverse, $\eta$ is a gain, and $\vect{e}_k\in\R^5$ stacks the position error and the direction error between $\hat{\tip}_k$ and $\tgoal$. The baseline uses the same estimator and the same stopping rules as $\pi$, so \ref{hyp:steer} compares the two controllers given the same information.
