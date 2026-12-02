@@ -63,6 +63,7 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{bm}
+\usepackage{styles/mathcalb} % \mathcalb, used by \edge and \tip
 \usepackage{graphicx}
 \graphicspath{{figures/}}
 \usepackage[caption=false,font=footnotesize]{subfig} % IEEEtran-safe subfigures
@@ -153,15 +154,33 @@
 %% ---------------------------------------------------------------------------
 %% Notation
 %% ---------------------------------------------------------------------------
+
+\newcommand{\tgoal}{tgoal}
+
 \newcommand{\R}{\mathbb{R}}
+\newcommand{\rod}{D}
+\newcommand{\rodX}[1]{\rod(#1)}
+\newcommand{\edge}{\mathcalb{e}}
+\newcommand{\edgeX}[1]{\edge(#1)}
+\newcommand{\tip}{\mathcalb{t}}
+\newcommand{\ee}{\mathcalb{g}}
+\newcommand{\tang}{\dot{\rodX{\ell}}}
 \newcommand{\SE}[1]{\mathrm{SE}(#1)}
 \newcommand{\SO}[1]{\mathrm{SO}(#1)}
+%\newcommand{\vect}[1]{\vec{#1}}
 \newcommand{\vect}[1]{\bm{#1}}
 \newcommand{\gpose}{\vect{T}_{\mathrm{g}}}          % gripper (end-effector) pose
 \newcommand{\tpose}{\vect{T}_{\mathrm{tip}}}        % DLO tip pose
 \newcommand{\tposehat}{\hat{\vect{T}}_{\mathrm{tip}}} % estimated tip pose
 \newcommand{\tposegoal}{\vect{T}^{*}_{\mathrm{tip}}} % target tip pose
 \newcommand{\wrench}{\vect{w}}                      % wrist F/T reading (f, tau)
+\newcommand{\ptip}{\vect{p}_{\mathrm{tip}}}         % tip position
+\newcommand{\ttip}{\vect{t}_{\mathrm{tip}}}         % tip direction (unit tangent)
+\newcommand{\econ}{\sigma_{\mathrm{c}}}             % contact arc length along the edge
+\newcommand{\scon}{s_{\mathrm{c}}}                  % contact arc length along the rod
+\newcommand{\tcon}{\vect{t}_{\mathrm{c}}}           % rod tangent at the contact point
+\newcommand{\Tfree}{\mathcal{T}_{\mathrm{free}}}    % tip poses reachable without contact
+\newcommand{\Tec}{\mathcal{T}_{\mathrm{ec}}}        % tip poses reachable in the edge-contact mode
 \newcommand{\cpt}{\vect{c}}                         % contact measurement
 \newcommand{\cang}{\phi_{\mathrm{c}}}               % contact angle on the ring
 \newcommand{\Rfree}{\mathcal{R}_{\mathrm{free}}}    % reachable set, no contact
@@ -202,10 +221,9 @@ We will evaluate the method on a robot that steers a Nitinol rod to target tip p
 \input{sections/1_intro}
 \input{sections/2_related_work}
 \input{sections/3_preliminaries}
-\input{sections/4_hypotheses}
-\input{sections/5_method}
-\input{sections/6_experiments}
-\input{sections/7_conclusion}
+\input{sections/4_method}
+\input{sections/5_experiments}
+\input{sections/6_conclusion}
 
 %% Acknowledgments are not allowed in the anonymous submission.
 \ifanonymous\else

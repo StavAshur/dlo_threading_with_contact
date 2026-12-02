@@ -11,26 +11,29 @@ Elastic rods are deformable linear objects (DLOs) that resist bending and twisti
 
 Manipulation of an elastic rod to steer its tip in a constrained space is hard for two main reasons. First, the rod's only control point is at its grasped end, limiting the set of configurations it can reach. Second, the rod's shape is hard to observe. Inside enclosed spaces the rod is often hidden from cameras by the environment or by the robot itself. Even when it is in view, common depth cameras often struggle in the presence of clutter or with thin DLOs~\cite{caporali2026robotic}. In this work, we address the problem of using a robot to steer the tip of an elastic rod in a constrained space, without directly observing the tip, to a target pose that is reachable only by deforming the rod through contact with an edge of a static object.
 
-We hypothesize that, given the robot's endeffector pose, the information provided by a force/torque (F/T) sensor is sufficient for estimating the pose of the rod's tip without observing it directly. This is based on analytical and experimental work conducted on shape estimation and manipulation of elastic rods and other DLOs with F/T sensors and no vision \cite{bretl2014quasistatic,sintov_motion_2020,ms-lcwrtsemp-23}. While the settings in the work cited above are somewhat different, we hypothesize similar results with a single grasped end and in the presence of contact. We further hypothesize that a small set of primitives spans the motions that preserve edge contact, so the action space reduces to a discrete choice of primitive with a few continuous parameters. This is based on a geometric analysis of the subspace of the rod's configuration space that contains all configurations in which the rod is in contact with an edge of an obstacle. Finally, we hypothesize that a learned RL policy activating the aforementioned primitives of will achieve good results in steering the rod's tip using contact with an edge. This is based on previous work that successfully trained an RL policy for sequentially activating manipulation primitives \stav{ADD CITATIONS}, the lack of a robust and computationally efficient physical model of an elastic rod in forceful contact with static objects, and our ability to provide good rewards during learning using cameras.
-
-Our approach operates in the \emph{edge-contact mode}, in which the rod touches an edge of an environment obstacle at a single point. In this mode, the contact point acts as an ad-hoc joint about which the rod pivots (\cref{fig:teaser}). We define motion primitives that keep the rod in this mode. \emph{Slide} moves the end effector parallel to the edge, \emph{advance} and \emph{retract} move the tip forward or backward along its current direction, and \emph{rotate} turns the end effector about a given axis. A reinforcement-learning (RL) policy selects among these primitives based on proprioception and on haptic readings from a wrist F/T sensor. 
-
-
-
-
-The manuscript is organized as follows. In Section \ref{sec:related} we give a short survey of the literature on DLO shape estimation and manipulation, with an emphasis on work using F/T sensors, and motion planning that utilizes objects in the environment. In Section \ref{sec:Preliminaries} we lay out mathematical notations and define terms required for the next sections and formally describe the problem addressed in this paper. Finally, in Sections \ref{sec:hypotheses}, \ref{sec:method}, and \ref{sec:experiments} we give a detailed account of our hypotheses, algorithmic approach, and the experimental evaluation process designed to gather the evidence that will either support or falsify the hypotheses, respectively. 
-
-
-
 \begin{figure}[t]
-  \centering
-  \figplaceholder{\linewidth}{4.2cm}{%
-    \textbf{Fig.~1 (teaser).} A robot grasps an elastic rod whose tip carries a
-    tool. The rod rests on an environment edge (sensorized ring) that acts as an
-    ad-hoc joint, letting the tip turn toward a target pose that is unreachable
-    without contact. Inset: reachable tip directions with vs.\ without contact.}
-  \caption{Using a contact point with an environment edge as an ad-hoc joint
-    lets the tip of a gripped elastic rod reach poses that are infeasible
-    without contact.}
-  \label{fig:teaser}
+	\centering
+	\includegraphics[width=\linewidth]{yaron_demo.jpg}
+	\caption{Using a contact point with an environment edge as an ad-hoc joint
+		lets the tip of a gripped elastic rod reach poses that are infeasible
+		without contact.}
+	\label{fig:teaser}
 \end{figure}
+
+Our approach operates in the \emph{edge-contact mode}, in which the rod touches an edge of an environment obstacle at a single point. In this mode, the contact point acts as an ad-hoc joint about which the rod pivots (\cref{fig:teaser}). We define motion primitives that keep the rod in this mode. \emph{Slide} moves the endeffector parallel to the edge, \emph{advance} and \emph{retract} move the tip forward or backward along its current direction, \emph{rotate} turns the endeffector about the axis orthogonal the plane spanned by the edge and the rod, and \emph{apex shift} moves the apex of the curved rod by translating the endeffector in a plane defined by the rod. We will train a reinforcement-learning (RL) policy to steer the rod's tip to the target pose by selecting among these primitives based on proprioception and on readings from a wrist F/T sensor. A camera will be used during the training phase and will provide quality rewards.
+
+%privileged information for a teacher-student learning framework.
+
+We test three hypotheses, which we state formally in \cref{sec:preliminaries}. First, we hypothesize that F/T readings, together with the gripper pose, carry enough information to estimate the tip pose without observing the tip. For a rod grasped at both ends, the wrench at one end determines the rod's shape~\cite{bretl2014quasistatic}, and wrist F/T readings have been used to estimate this shape in real time without vision~\cite{mishani2022realtime,ms-lcwrtsemp-23}. In our setting, the rod is grasped at one end only, and the edge contact takes the place of the second gripper.
+
+Second, we hypothesize that, under reasonable assumptions, almost all reachable tip pose in the edge-contact mode can be reached by applying a sequence of the aforementioned primitives. We base this on a manipulation scheme based on geometric analysis of the edge-contact mode (see \cref{sec:preliminaries}). The scheme uses slide, advance, retract, and rotate in low force states to place the rod on a plane uniquely defined by the pose and the edge, and then uses apex shift to reach the target pose.   
+
+%Every pose can be mapped to several configurations of the rod. These configurations share the contact's position along the rod, but differ in the corresponding gripper pose
+
+Third, we hypothesize that an RL policy over these primitives outperforms an inverse-Jacobian controller with a learned deformation model in steering the tip to target poses. Three properties of the problem make RL suitable. The primitives reduce the action space to a discrete choice of primitive with a few continuous parameters, and RL policies have learned to sequence such primitives in contact-rich assembly~\cite{vuong2021learning,zhang2022learning} and manipulation~\cite{nasiriany2022augmenting}. No robust and computationally efficient physical model exists for an elastic rod in forceful contact with a static object, and model-free RL does not require one. Finally, a camera observes the tip during training and provides accurate rewards. \stav{Why RL should beat the Jacobian baseline}
+
+%Finally, we hypothesize that a reinforcement-learning (RL) policy activating the aforementioned primitives will achieve good results in steering the rod's tip using contact with an edge. This is based on previous work that successfully trained an RL policy for sequentially activating manipulation primitives \cite{vuong2021learning,zhang2022learning,nasiriany2022augmenting}, the lack of a robust and computationally efficient physical model of an elastic rod in forceful contact with static objects, and our ability to provide good rewards during learning using cameras.
+
+The manuscript is organized as follows. In Section \ref{sec:related} we give a short survey of the literature on topics related . In Section \ref{sec:preliminaries} we lay out mathematical notations, define terms required for the next sections, and include formal versions of the problem statement and hypotheses. Finally, in Sections \ref{sec:method}, and \ref{sec:experiments} we give a detailed account of our algorithmic approach, and the experimental evaluation process designed to gather the evidence that will either support or falsify the hypotheses, respectively. 
+
+

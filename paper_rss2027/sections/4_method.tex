@@ -19,12 +19,12 @@
 \subsection{Contact as an ad-hoc joint}
 \label{sec:method:reach}
 \begin{outline}
-  \item Model the rod as a quasi-static Kirchhoff rod~\cite{bretl2014quasistatic};
+  \item Model the rod as a quasi-static Kirchhoff rod~cite{bretl2014quasistatic};
     the edge contact is a point constraint that transmits force but no moment,
     \ie a passive joint whose location along the rod, $s_{\mathrm{c}}$, changes
     as the rod is fed over the edge.
   \item Compute $\Rfree$ and $\Rcon$ by sampling gripper poses in simulation
-    (\eg with discrete elastic rods~\cite{bergou2008der}) and validate on
+    (\eg with discrete elastic rods~cite{bergou2008der}) and validate on
     hardware; this tests \ref{hyp:reach}.
   \item \todo{Analytic result for the planar case (elastica)? Bound on the
     achievable change in tip direction as a function of clearance.}
@@ -37,7 +37,7 @@
     angular contact location $\cang$ along the ring.
     \todo{Sensing principle, resolution, latency, calibration.}
   \item Design choice: measure the contact location directly instead of
-    inferring it from kinematics or wrench (\cf~\cite{bajo2012kinematics}), to
+    inferring it from kinematics or wrench (\cf~cite{bajo2012kinematics}), to
     isolate the value of contact information (\ref{hyp:estimate}).
 \end{outline}
 
@@ -53,7 +53,7 @@
   \item Candidate models to compare: MLP; a temporal model over a short history
     (\eg 1D-CNN or GRU) to capture friction and hysteresis; a physics-informed
     model that learns a residual on top of a rod-model
-    prediction~\cite{mishani2022realtime}. \todo{Final list of models.}
+    prediction~cite{mishani2022realtime}. \todo{Final list of models.}
   \item Loss: weighted position and orientation error; uncertainty from an
     ensemble to gate the controller. \todo{Decide.}
 \end{outline}
