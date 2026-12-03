@@ -1,7 +1,6 @@
 %% ============================================================================
 %% III. Preliminaries                                           target: ~1 page
 %% Notation, the edge-contact mode, the formal problem statement, the motion
-%% primitives with the geometric scheme behind H2, and the formal hypotheses
 %% (all previewed in prose in the intro).
 %% ============================================================================
 \section{Preliminaries}
@@ -19,7 +18,6 @@
 
 Let $\robot$ be a robot capable of grasping and manipulation. Let $\rod$ be a an inextensible, isotropic Kirchhoff rod of length $L$ that is straight at rest~\cite{bretl2014quasistatic}. We parameterize $\rod$ by the arc length parameter $s\in[0,L]$, and define the arc length operator $\rodX{s}:[0,L] \mapsto \rod$ mapping a value of $s$ to a point on $\rod$. The endpoint $\rodX{0}$ is grasped by $\robot$'s endeffector gripper $\ee$, and we call the opposite endpoint $\rodX{L}$ the tip of $\rod$, and denote it $\tip$. In the following, we express all poses in the base frame of $\robot$.
 
-
 A pose of $\ee$ is a 6 dimensional point in $\SE{3}$, where as we treat a pose of the tip $\tip$ to be a 5 dimensional point $(\ptip,\ttip) \in \R^3 \times S^2$, where $S^d$ is the $(d+1)$-dimensional sphere, meaning that we are indifferent to changes in the roll of the tip.      
 
 We denote the environment in which we manipulate the rod by $E\subseteq \R^3$. The environment contains a set of polyhedral objects. Let $\edge = (u,v)$ be an edge of length $M$ of some obstacle in $E$, and denote $\vec{d} = \frac{v - u}{||v - u||}$ to be the unit direction of $\edge$. We can now parameterize $\edge$ similarly to $\rod$ and denote $\edgeX{s} = u + s\vec{d}$. 
@@ -28,14 +26,17 @@ We denote the environment in which we manipulate the rod by $E\subseteq \R^3$. T
 
 %A camera measures $\tip$ during training only. During execution, the tip is not observed.
 
-For the analysis in this section, we neglect gravity and friction at the contact. These simplifications serve only the analysis. The estimator and the policy are learned from data of the real rod.
+$\vec{n}=\vec{d}\times\tang/\|\vec{d}\times\tang\|$.
 
 \subsection{Sensing and the edge-contact mode}
 \label{sec:prelim:mode}
+For the analysis in this section, we neglect gravity and friction at the contact. These simplifications serve only the analysis. The estimator and steering methods will be learned from data of the real rod.
 
 At each decision step $k$, $\robot$ observes $\vect{o}_k=(\gpose(k),\wrench(k))$. The gripper pose comes from the joint encoders, and $\wrench=(\vect{f},\vect{\tau})\in\R^6$ is the wrench measured by a wrist F/T sensor.
 
-The rod is in the \emph{edge-contact mode} when it touches the environment only at a single point $p$, which we call the contact point, and presses against the edge with a positive force. For the rest of the paper we assume that the contact is between $\rod$ and $\edge$. $p$ can also be defined as $\rod \cap \edge$, and we can then define the parameter values $m$ and $\ell$ to be the values such that $\edgeX{m} = p = \rodX{\ell}$. We denote the rod's tangent at $p$ by $\tang$. Due to our assumptions we get that $p, \ell$ and $\tang$ uniquely determine $\tip$, as the free segment $\{\rodX{s}~:~s\in(\ell,L]\}$ carries no load, so it is a straight line segment, leading to the equalities
+The rod is in the \emph{edge-contact mode} when it touches the environment only at a single point $p$, which we call the contact point, and presses against the edge with a positive force. For the rest of the paper we assume that the contact is between $\rod$ and $\edge$. $p$ can also be defined as $\rod \cap \edge$, and we can then define the parameter values $m$ and $\ell$ to be the values such that $\edgeX{m} = p = \rodX{\ell}$. We denote the rod's tangent at $p$ by $\tang$ and the unit normal of the plane spanned by $\edge$ and $\tang$ by $\normal=\vec{d}\times\tang/\|\vec{d}\times\tang\|$.
+
+Due to our assumptions we get that $p, \ell$ and $\tang$ uniquely determine $\tip$, as the free segment $\{\rodX{s}~:~s\in(\ell,L]\}$ carries no load, so it is a straight line segment, leading to the equalities
 
 \begin{equation}
 	\ptip=p+\tang(L-\ell)\,\qquad \ttip=\tang,
@@ -86,20 +87,16 @@ Reaching a pose from here on end means reaching it within a margin of error, as 
 
 
 
-\subsection{Hypotheses}
-\label{sec:prelim:hypotheses}
+%\subsection{Hypotheses}
+%\label{sec:prelim:hypotheses}
+%
+%We now state the hypotheses previewed in \cref{sec:intro}. In \Cref{sec:experiments} we describe the experiment that will generate the evidence supporting or falsifying each one.
 
-We now state the hypotheses previewed in \cref{sec:intro}. In \Cref{sec:experiments} we describe the experiment that will generate the evidence supporting or falsifying each one.
-
-
-\begin{hypothesis}[Tip-pose estimation]\label{hyp:estimate}
-	In the edge-contact mode, a model learned with camera labels estimates the tip pose from proprioception and F/T readings, $\hat{\tip}_k=f(\vect{o}_k)$, with a mean position error below \SI{1}{\centi\metre} and a mean direction error below \SI{5}{\degree} on held-out data.
-\end{hypothesis}
-
-\begin{hypothesis}[Reachability by primitives]\label{hyp:reach}
-	Almost every tip pose in $\Tec$ can be reached by a sequence of motion primitives from an initial configuration in the edge-contact mode. We consider \ref{hyp:reach} supported if such sequences bring the tip to within $(\epsilon_p,\epsilon_\theta)$ of more than 95\% of the target poses sampled from a region $\mathcal{T}\subseteq\Tec$ defined in \Cref{sec:experiments}. \stav{HYPOTHESIS: define the region $\mathcal{T}$}
-\end{hypothesis}
-
-\begin{hypothesis}[RL steering]\label{hyp:steer}
-	For targets in $\Tec\setminus\Tfree$, an RL policy $\pi$ over the motion primitives outperforms an inverse-Jacobian controller with a learned deformation model in \stav{HYPOTHESIS: metric}.
-\end{hypothesis}
+%
+%\begin{hypothesis}[Tip-pose estimation]\label{hyp:estimate}
+%	In the edge-contact mode, a model $(\hat{\tip}_k,\hat{p}_k,\hat{\ell}_k)=f(\vect{o}_k)$ trained with camera labels will estimate the tip pose, the contact point $p$, and its arc length $\ell$ along the rod from proprioception and F/T readings alone. On held-out data, the mean errors $\|\hat{p}_k-p\|$ and $|\hat{\ell}_k-\ell|$ and the mean tip position error will be at most \SI{1}{\centi\metre}, and the mean tip direction error will be at most \SI{5}{\degree}.
+%\end{hypothesis}
+%
+%\begin{hypothesis}[RL steering]\label{hyp:steer}
+%	For targets in $\Tec\setminus\Tfree$, an RL policy $\pi$ over the motion primitives will outperform an inverse-Jacobian controller with a learned deformation model in.
+%\end{hypothesis}
