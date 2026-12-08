@@ -1,0 +1,19 @@
+<launch>
+  <!-- Collect samples. Needs: camera running (rs_camera.launch) and the robot state published
+       (robot_state_visualize_sda10f.launch, view only). Passive: never commands the robot.
+       tool_frame has NO default on purpose: say which arm holds the board:
+         tool_frame:=arm_left_link_tool0   or   tool_frame:=arm_right_link_tool0 -->
+  <arg name="tool_frame"/>
+  <arg name="base_frame" default="base_link"/>
+  <!-- frame the camera is rigidly mounted on, e.g. attach_frame:=arm_right_link_tool0 (optional) -->
+  <arg name="attach_frame" default=""/>
+  <arg name="session" default="" doc="name of an existing session folder to continue; empty = new session"/>
+
+  <node pkg="hand_eye_calibration" type="capture_poses.py" name="capture_poses" output="screen">
+    <rosparam command="load" file="$(find hand_eye_calibration)/config/charuco.yaml"/>
+    <param name="tool_frame" value="$(arg tool_frame)"/>
+    <param name="base_frame" value="$(arg base_frame)"/>
+    <param name="attach_frame" value="$(arg attach_frame)"/>
+    <param name="session" value="$(arg session)"/>
+  </node>
+</launch>
