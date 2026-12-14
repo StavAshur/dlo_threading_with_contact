@@ -9,37 +9,32 @@
 \begin{figure}[t]
 	\centering
 	\includegraphics{notation.pdf}
-	\caption{Notation for the edge-contact mode. The gripper $\ee$, with pose $\gpose$ and F/T reading $\wrench$, grasps the rod $\rod$ at $\rodX{0}$. The rod presses against the edge $\edge$, which runs from $u$ to $v$ along $\vec{d}$, at the contact point $p=\edgeX{m}=\rodX{\ell}$, where its tangent is $\tang$. The free segment, of length $L-\ell$, is straight, so $p$ and $\tang$ determine the tip pose $(\ptip,\ttip)$ by \cref{eq:fk}. Here the rod lies in the plane through $p$ perpendicular to $\edge$, and the dashed lines mark the cross-section of the obstacle in that plane.}
+	\caption{Notation for the edge-contact mode. The gripper $\ee$ grasps the rod $\rod$ at $\rodX{0}$. The rod presses against the edge $\edge$, which runs from $u$ to $v$ along $\dir$. The contact point between $\edge$ and $\rod$ is denoted $\pt$, and we have $\pt=\edgeX{m}=\rodX{\ell}$. The tangent of the rod at the contact point is $\tang$. The tip's pose is composed of the tip's position and direction $(\ptip,\ttip)$.}
 	\label{fig:notation}
+	\vspace{-0.5cm}
 \end{figure}
 
-\subsection{Geometric settings}
+\subsection{Geometric setting}
 \label{sec:prelim:setup}
 
-Let $\robot$ be a robot capable of grasping and manipulation. Let $\rod$ be a an inextensible, isotropic Kirchhoff rod of length $L$ that is straight at rest~\cite{bretl2014quasistatic}. We parameterize $\rod$ by the arc length parameter $s\in[0,L]$, and define the arc length operator $\rodX{s}:[0,L] \mapsto \rod$ mapping a value of $s$ to a point on $\rod$. The endpoint $\rodX{0}$ is grasped by $\robot$'s endeffector gripper $\ee$, and we call the opposite endpoint $\rodX{L}$ the tip of $\rod$, and denote it $\tip$. In the following, we express all poses in the base frame of $\robot$.
-
-A pose of $\ee$ is a 6 dimensional point in $\SE{3}$, where as we treat a pose of the tip $\tip$ to be a 5 dimensional point $(\ptip,\ttip) \in \R^3 \times S^2$, where $S^d$ is the $(d+1)$-dimensional sphere, meaning that we are indifferent to changes in the roll of the tip.      
-
-We denote the environment in which we manipulate the rod by $E\subseteq \R^3$. The environment contains a set of polyhedral objects. Let $\edge = (u,v)$ be an edge of length $M$ of some obstacle in $E$, and denote $\vec{d} = \frac{v - u}{||v - u||}$ to be the unit direction of $\edge$. We can now parameterize $\edge$ similarly to $\rod$ and denote $\edgeX{s} = u + s\vec{d}$. 
+In this section we define terms and provide technical notation required for the rest of the paper (\cref{fig:notation}). 
+Let $\robot$ denote a robotic manipulator equipped with an F/T sensor and a gripper $\ee$. Let $\rod$ be an inextensible, isotropic Kirchhoff rod of length $L$ that is straight at rest~\cite{bretl2014quasistatic}. We parameterize $\rod$ by the arc length parameter $s\in[0,L]$, and define the arc length operator $\rod:[0,L] \to \R^3$ mapping a value to a spatial point. The endpoint $\rodX{0}$ is grasped by $\ee$, and we denote the tip $\rodX{L}$ by $\tip$. In the following, we express all poses in the base frame of $\robot$ and, in an abuse of notation, treat $\ee$ and $\tip$ as the poses of the gripper and tip, respectively. 
+The end-effector pose $\ee$ lies in $\SE{3}$. For the rod tip $\tip$, we disregard roll about the rod's own axis and represent its pose by $(\ptip,\ttip) \in \R^3 \times S^2$, where $\ptip$ is the tip position and $\ttip$ is the unit tangent to the rod at the tip.   
+% Let $E\subseteq \R^3$ denote the environment in which the rod is manipulated. 
+Let $\mathcal{O}$ be a polyhedral obstacle in the environment with an edge $\edge: [0,l]\to \mathbb{R}^3$ of length $l$, and denote by $\dir$ the unit direction of $\edge$. %We can now parameterize $\edge$ similarly to $\rod$ and denote $\edgeX{s} = u + s\vec{d}$. 
 
 %We express all vectors in a frame attached to the edge, with orthonormal axes $(\vect{u},\vect{v},\vec{d})$.
 
 %A camera measures $\tip$ during training only. During execution, the tip is not observed.
 
-$\vec{n}=\vec{d}\times\tang/\|\vec{d}\times\tang\|$.
-
 \subsection{Sensing and the edge-contact mode}
 \label{sec:prelim:mode}
-For the analysis in this section, we neglect gravity and friction at the contact. These simplifications serve only the analysis. The estimator and steering methods will be learned from data of the real rod.
+For the analysis in this section, we neglect gravity and friction at a contact of the rod with an edge. These simplifications serve only the analysis. The estimator and steering methods will be learned from data of the real rod. At each decision step $k$, $\robot$ observes $\vect{o}_k=(\ee_k,\wrench_k)$. The gripper pose is acquired from the joint encoders, and $\wrench=(\vect{f},\vect{\tau})\in\R^6$ is the wrench measured by the wrist's F/T sensor. 
 
-At each decision step $k$, $\robot$ observes $\vect{o}_k=(\gpose(k),\wrench(k))$. The gripper pose comes from the joint encoders, and $\wrench=(\vect{f},\vect{\tau})\in\R^6$ is the wrench measured by a wrist F/T sensor.
-
-The rod is in the \emph{edge-contact mode} when it touches the environment only at a single point $p$, which we call the contact point, and presses against the edge with a positive force. For the rest of the paper we assume that the contact is between $\rod$ and $\edge$. $p$ can also be defined as $\rod \cap \edge$, and we can then define the parameter values $m$ and $\ell$ to be the values such that $\edgeX{m} = p = \rodX{\ell}$. We denote the rod's tangent at $p$ by $\tang$ and the unit normal of the plane spanned by $\edge$ and $\tang$ by $\normal=\vec{d}\times\tang/\|\vec{d}\times\tang\|$.
-
-Due to our assumptions we get that $p, \ell$ and $\tang$ uniquely determine $\tip$, as the free segment $\{\rodX{s}~:~s\in(\ell,L]\}$ carries no load, so it is a straight line segment, leading to the equalities
+The rod is in the \emph{edge-contact mode} when its only contact with the environment is at a single point $\pt$ on an edge $\edge$ of an obstacle, termed the \emph{contact point}, and presses against the edge with a positive force. We can then define the parameter values $m\in[0,l]$ and $\ell\in(0,L]$ to be the values such that $\pt=\edgeX{m}=\rodX{\ell}$. We denote the rod's tangent at $\pt$ by $\tang$ and the unit normal of the plane spanned by $\edge$ and $\tang$ by $\normal=\dir\times\tang$. Following our assumptions, we get that $\pt$, $\ell$, and $\tang$ uniquely determine $\tip$, as the free segment $\{\rodX{s}~:~s\in(\ell,L]\}$ carries no load, so it is a straight line segment, leading to the equalities
 
 \begin{equation}
-	\ptip=p+\tang(L-\ell)\,\qquad \ttip=\tang,
+	\ptip=\pt+\tang(L-\ell),\qquad \ttip=\tang,
 	\label{eq:fk}
 \end{equation}
 
@@ -56,7 +51,7 @@ Due to our assumptions we get that $p, \ell$ and $\tang$ uniquely determine $\ti
 \subsection{Problem statement}
 \label{sec:prelim:problem}
 
-Let $\Tfree$ and $\Tec$ be the set of tip poses that $\robot$ can reach while $\rod$ is not pressed against any obstacle in $E$, and the set of tip poses that $\robot$ can reach in the edge-contact mode respectively.  
+Let $\Tfree$ and $\Tec$ be the sets of tip poses that $\robot$ can reach while $\rod$ is not pressed against $\mathcal{O}$, and while in the edge-contact mode, respectively.  
 
 \begin{figure}[t]
 	\centering
@@ -66,24 +61,39 @@ Let $\Tfree$ and $\Tec$ be the set of tip poses that $\robot$ can reach while $\
 		\includegraphics[page=2,width=0.32\linewidth]{edge_contact_cases.pdf}}\hfill
 	\subfloat[$\Tec\setminus\Tfree\neq\emptyset$\label{fig:cases:gain}]{%
 		\includegraphics[page=3,width=0.32\linewidth]{edge_contact_cases.pdf}}
-	\caption{Top views of examples of the three cases of the observation in \cref{sec:prelim:problem}. The robot base is on the left, the dashed arc bounds the reach of the gripper, the rod is blue, and the gray square is a thin vertical obstacle whose vertical edge, a vertex in this view, is $\edge$. (a)~The edge is beyond the reach of the rod. (b)~A short rod presses against an obstacle near the base at the contact point (red). A straight rod (dashed) reaches the same tip pose from a gripper pose (gray) within reach. (c)~A rod longer than the arm presses against the edge so that its tip points at the base. A straight rod would need a gripper pose (red cross) beyond the reach of the robot.}
+	\caption{Illustrations of the examples of the three cases in the proof sketch of Observation \ref{obs:tec}. The robot base is on the left, the dashed arc bounds the reach of the gripper, the rod is blue, and the gray square is a thin vertical obstacle. %whose vertical edge, a vertex in this view, is $\edge$. (a)~The edge is beyond the reach of the rod. (b)~A short rod presses against an obstacle near the base at the contact point (red). A straight rod (dashed) reaches the same tip pose from a gripper pose (gray) within reach. (c)~A rod longer than the arm presses against the edge so that its tip points at the base. A straight rod would need a gripper pose (red cross) beyond the reach of the robot.
+	}
 	\label{fig:cases}
 \end{figure}
 
 \begin{observation}
-	If $\robot$ is a standard 6 or 7 degrees of freedom fixed-base manipulator arm, then, depending on on the configuration of $E$ and choice of $\edge$ we can have $\Tec = \emptyset$, $\emptyset \neq \Tec \subseteq \Tfree$ or $\Tec \cap \Tfree \neq \emptyset$. 
+	\label{obs:tec}
+	Let $\robot$ be a fixed-base manipulator with at least six degrees of freedom. Depending on the obstacle configuration $\mathcal{O}$ and the choice of edge $\edge$, each of the following cases can occur: (a)~$\Tec = \emptyset$; (b)~$\emptyset \neq \Tec \subseteq \Tfree$; and (c)~$\Tec \setminus \Tfree \neq \emptyset$.
 \end{observation}
- 
- \begin{IEEEproof}[Proof sketch]
- 	Without gravity, a rod that nothing presses against is straight, so a tip pose $(\ptip,\ttip)$ is in $\Tfree$ only if the gripper can hold the rod at $\ptip-L\ttip$ along $\ttip$. The first case occurs when $\edge$ is beyond the reach of the rod (\cref{fig:cases:empty}). The second occurs when the rod is short and $\edge$ is well within the reach of the arm. For every pose in $\Tec$, the gripper can then hold a straight rod that passes through the contact point and reaches the same tip pose (\cref{fig:cases:subset}). Note that in this case $\rod$ touches $\edge$ but is not pressed against it, that is, no force is activated. An example of the third case is when $\rod$ is longer than the reach of the arm. A tip pose that points at the base is then not in $\Tfree$ but the gripper can reach it by pressing the rod against an edge behind the tip (\cref{fig:cases:gain}).
- \end{IEEEproof}
 
-Reaching a pose from here on end means reaching it within a margin of error, as real-world conditions like rod deformities, gravity, and sensor noise, will not allow perfect execution. The error of a tip pose $\tip = (\ptip,\ttip)$ with respect to a target $\tgoal = (\ptip^*,\ttip^*)$ consists of the position error $\perr = \|\ptip-\ptip^*\|$ and the direction error, which is the angle between $\terr = \ttip$ and $\ttip^*$.
-
+\begin{IEEEproof}[Proof sketch]
+	Neglecting gravity, the rod without contact is straight, so a tip pose $(\ptip,\ttip)$ is in $\Tfree$ only if the gripper can hold the rod at $\ptip-L\ttip$ in direction $\ttip$. We provide intuitive instances for each of the possible outcomes. Case (a) occurs when $\edge$ is beyond the reach of the rod (\cref{fig:cases:empty}). 
+	Case (b) occurs when the rod is relatively short and $\edge$ lies close to the arm's base. Every tip pose in $\Tec$ can then be reached in two ways. In the edge-contact mode, the rod bends at the contact point $\pt$ and its tip reaches the pose. Without contact, the gripper holds the rod straight along the line through $\pt$ in the direction of the tip, so that its tip reaches the same pose (\cref{fig:cases:subset}). In the latter configuration, the straight rod still touches $\edge$ at $\pt$ but does not press against it.
+	% An example of the third case is when $\rod$ is longer than the reach of the arm. A tip pose that points at the base is then not in $\Tfree$ but the gripper can reach it by pressing the rod against an edge behind the tip (\cref{fig:cases:gain}).
+	Case (c) occurs when $\rod$ is longer than the reach of the arm. For a tip pose near the base pointing toward it, a straight (contact-free) rod would require the gripper to be beyond the arm's reach, so the pose is not in $\Tfree$. Pressing the rod against an edge beyond the tip, however, bends it so that its tip reaches the pose (\cref{fig:cases:gain}). This pose is thus reachable only by using the edge.
+\end{IEEEproof}
 
 \begin{problem}\label{prob:steering}
-	Given the pose and length of $\edge$, an initial state in which $\rod$ is in the edge-contact mode with $\edge$, and a target tip pose $\tgoal\in\Tec\setminus\Tfree$ that can be reached from this state without leaving the mode, find gripper motions that keep $\rod$ in the mode and bring the tip to with position error $\perr \leq \varepsilon_p$ and direction error $\terr \leq \varepsilon_\theta$ of $\tgoal$ without collisions between $\robot$ and $E$, using only the observations $\vect{o}_k$ during execution. 
+	Given the pose and length of $\edge$, an initial state in which $\rod$ is in the edge-contact mode with $\edge$, a target tip pose $\tgoal = (\ptip^*,\ttip^*) \in \Tec \setminus \Tfree$ that is reachable from this state without leaving the mode, and tolerances $\varepsilon_p, \varepsilon_\theta > 0$, find gripper motions, based only on the observations $\vect{o}_k$ during execution, that bring the tip to a pose $(\ptip,\ttip)$ such that
+	\begin{equation*}
+		\perr = \|\ptip - \ptip^*\| \leq \varepsilon_p
+		\quad\text{and}\quad
+		\terr = \arccos\big(\ttip^{\top}\ttip^*\big) \leq \varepsilon_\theta,
+	\end{equation*}
+	while keeping $\rod$ in the edge-contact mode and avoiding collisions between $\robot$ and the environment.
 \end{problem}
+
+
+
+
+% \begin{problem}\label{prob:steering}
+	% 	Given the pose and length of $\edge$, an initial state in which $\rod$ is in the edge-contact mode with $\edge$, and a target tip pose $\tgoal\in\Tec\setminus\Tfree$ that can be reached from this state without leaving the mode, find gripper motions that keep $\rod$ in the mode and bring the tip to with position error $\perr \leq \varepsilon_p$ and direction error $\terr \leq \varepsilon_\theta$ of $\tgoal$ without collisions between $\robot$ and $E$, using only the observations $\vect{o}_k$ during execution. 
+	% \end{problem}
 
 
 

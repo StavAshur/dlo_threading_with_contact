@@ -1,111 +1,80 @@
 %% ============================================================================
-%% VI. Experimental Plan and Preliminary Results              target: ~1.3 pages
+%% V. Experimental Plan                                         target: ~1 page
 %% Stage 1: experiments may be missing or preliminary, but the plan must show
 %% how each hypothesis will be supported or falsified (reviewers score the
 %% "feasibility of conclusion"). Stage 2: rename to "Experiments" and report
-%% the experiments required by the Extension Charter.
+%% the results.
 %% Anonymity: no lab names or logos in photos or text.
 %% ============================================================================
-\section{Experimental Plan and Preliminary Results}
+\section{Experimental Plan}
 \label{sec:experiments}
 
+We will test \textbf{H1} and \textbf{H2} on a robot that presses a Nitinol rod against a thin vertical pole (Fig. \ref{fig:teaser}) to stab numbered cells on a vertical board, that is, get the tip within a small distance of the cell's center, from different directions. 
+
 \begin{figure}[t]
-  \centering
-  \figplaceholder{\linewidth}{4cm}{%
-    \textbf{Fig.~4 (setup).} Robot arm with wrist force/torque sensor and
-    gripper holding the Nitinol rod; sensorized ring (edge); RGB-D camera used
-    for ground truth only.}
-  \caption{Experimental setup.}
-  \label{fig:setup}
+	\centering
+	\includegraphics[width=0.5\linewidth]{board_screen.pdf}
+	\caption{The planned experiment. A screen (semi-transparent for clarity) stands between the gripper (black) and the board. The gripper pushes the rod (blue) around the screen using a contact point (red dot) with a cylindrical static object. The tip of the rod points a target cell (red cross) of the grid.}
+	\label{fig:board}
+	\vspace{-0.5cm}
 \end{figure}
 
 \subsection{Setup}
 \label{sec:exp:setup}
-\begin{outline}
-  \item Yaskawa Motoman SDA10F (one arm), Bota SenseONE EtherCAT force/torque
-    sensor at the wrist, parallel gripper \todo{model}, Nitinol rod
-    \todo{length, diameter}, conductive-TPU sensorized ring, Intel RealSense
-    D435 RGB-D camera for ground truth only \todo{tip marker / tracking method}.
-  \item Planar (2D) experiments first, then spatial (3D).
-\end{outline}
 
-\subsection{Data collection and protocol}
-\label{sec:exp:protocol}
-\begin{outline}
-  \item Random and structured gripper trajectories that cover contact and
-    no-contact states over a range of deformations; each sample is
-    $(\gpose,\wrench,\cpt,\tpose)$.
-  \item Train/test split by trajectory (testing on unseen configurations);
-    repeated trials to quantify sensor noise and hysteresis.
-  \item Mitigations for sensor noise, inaccurate contact information, and
-    synchronization errors: force/torque tare and calibration, time
-    synchronization, camera--robot extrinsic calibration, repeated controlled
-    trials.
-  \item \todo{Dataset size, number of rods and edges, range of contact
-    locations.}
-\end{outline}
+A 7-DOF robot arm with a wrist F/T sensor grasps the rod. The obstacle is a thin vertical pole, which we consider as a contact edge $\edge$ along its axis. A board with a grid of numbered square cells stands around a corner from the robot (\cref{fig:board}). A camera and motion capture system that view the scene provide labels and rewards during training. During testing, these will be used only to evaluate the outcome and performance.
 
-\subsection{Metrics and baselines}
-\label{sec:exp:metrics}
-\begin{outline}
-  \item Estimation: tip position error [mm] and direction error [deg] on
-    held-out data.
-  \item Manipulation: success rate within $(\epsilon_p,\epsilon_\theta)$, final
-    error, time to target, peak contact force.
-  \item Baselines and ablations: inputs ($\gpose$; $\gpose{+}\wrench$;
-    $\gpose{+}\wrench{+}\cpt$); model comparison; a rod-model (physics)
-    estimator; contact-free and open-loop steering.
-\end{outline}
+\subsection{Targets and start states}
+\label{sec:exp:targets}
 
-\begin{table}[t]
-  \centering
-  \caption{How each hypothesis is tested}
-  \label{tab:plan}
-  \footnotesize
-  \begin{tabular}{@{}p{0.06\linewidth}p{0.40\linewidth}p{0.44\linewidth}@{}}
-    \toprule
-     & Experiment & Supported if / refuted if \\
-    \midrule
-    \ref{hyp:reach}    & Reachable tip directions with vs.\ without contact
-                         (simulation and hardware)
-                       & Larger range with contact / no gain \\
-    \ref{hyp:estimate} & Estimation error on unseen data; input ablation
-                       & Error within tolerance and significant gain from
-                         contact input / not \\
-    \ref{hyp:steer}    & Steering to targets behind the edge vs.\ baselines
-                       & Higher success, lower final error / not \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+We evaluate all controllers on 100 start--target pairs, formed before training by pairing each of 50 targets with start states drawn at random from a set of 30.
+A target is a tip pose $\tgoal = (\ptip^*, \ttip^*)$: we sample a cell on the board uniformly and set $\ptip^*$ to its center on the board surface, then sample the stab direction $\ttip^*$ uniformly within a \SI{30}{\degree} cone about the board normal pointing into the board.
+The positions of the board and the pole, and the screen between the robot and the board, place all targets in $\Tec \setminus \Tfree$, so that each is reachable only through edge contact.
+A start state is a low-force state of the edge-contact mode, in which the rod is nearly straight.
+To draw one, we sample $m$, $\ell$ and $\tang$ uniformly, place $\ee$ at $\pt - \ell\,\tang$ with its $z$-axis along $\tang$, add a default roll, and compute a robot configuration with an inverse-kinematics solver, redrawing samples that have no collision-free solution.
 
-\subsection{Preliminary results}
-\label{sec:exp:prelim}
+% A target pairs a cell with a stab direction. Its tip pose $\tgoal=(\ptip^*,\ttip^*)$ has $\ptip^*$ at the center of the cell, on the surface of the board, and $\ttip^*$ along the stab direction, within \SI{30}{\degree} of the board normal that points into the board. The positions of the board and the pole, and the screen between the robot and the board, place all targets in $\Tec\setminus\Tfree$. We draw 50 targets, with the cell and the direction sampled uniformly.
 
-\begin{table}[t]
-  \centering
-  \caption{Preliminary tip-pose estimation error (planar, held-out data)}
-  \label{tab:prelim}
-  \footnotesize
-  \begin{tabular}{@{}lcc@{}}
-    \toprule
-    Inputs & Position [mm] & Direction [deg] \\
-    \midrule
-    $\gpose$                    & -- & -- \\
-    $\gpose+\wrench$            & -- & -- \\
-    $\gpose+\wrench+\cpt$       & -- & -- \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+% A start state is a low-force state of the edge-contact mode, in which the rod is nearly straight. We draw 10 start states by sampling $m$, $\ell$, and $\tang$ uniformly. The position of $\ee$ is then set to $\pt-\ell\,\tang$ with its $z$-axis pointing along $\tang$. We add a default roll, compute a robot configuration with an inverse-kinematics solver, and redraw samples that have no collision-free solution.
 
-\begin{outline}
-  \item \todo{First planar dataset: size, error statistics (\cref{tab:prelim}),
-    and what they suggest about \ref{hyp:estimate}.}
-  \item \todo{Reachability in simulation for \ref{hyp:reach}.}
-\end{outline}
+% Before training, we pair each target with two start states drawn at random, and we use the resulting 100 pairs to evaluate both controllers.
+%We keep a candidate target only if it lies in $\Tec\setminus\Tfree$, which we check in two steps. Following the proof sketch in \cref{sec:prelim:problem}, a straight rod reaches $\tgoal$ only if the gripper holds it at $\ptip^*-L\ttip^*$ along $\ttip^*$. We reject the target if MoveIt finds a collision-free inverse-kinematics solution for this gripper pose at any roll about $\ttip^*$, sampled every \SI{10}{\degree}. We then keep it only if an operator who watches the camera image can steer the tip to it in the edge-contact mode by jogging the gripper in Cartesian space. The operator does not use the motion primitives, so this check favors neither controller. From the remaining candidates we draw 20 test targets, spread evenly over the cells and directions, and fix them before training.
 
-\subsection{Planned experiments (Stage 2)}
-\label{sec:exp:planned}
-\begin{outline}
-  \item Spatial (3D) experiments; closed-loop steering trials
-    (\ref{hyp:steer}); generalization to other rods and edge geometries.
-\end{outline}
+\subsection{Testing \textbf{H1}}
+\label{sec:exp:h1}
+
+We evaluate several neural network models on held-out data from the estimation dataset of \cref{sec:method:estimation}, ranging from models that use only the current measurements to models that also consider past actions and states.
+For each model and each of the four quantities in \textbf{H1} ($\pt$, $\ell$, $\ptip$, $\ttip$), we compute the mean error on the held-out data.
+\textbf{H1} is supported if, for at least one model, every mean error is within the predefined tolerances.
+
+% We split the estimation data of \cref{sec:method:estimation} by primitive sequence into training, validation, and test sets of 80\%, 10\%, and 10\%. For each of the four quantities in \textbf{H1} ($\pt,\ell,\ptip,\ttip$), we compute the mean error on the test set. \textbf{H1} is supported if every mean error is within defined tolerances.% \SI{1}{\centi\metre} or \SI{5}{\degree}, and falsified otherwise.
+
+%Three further measurements help interpret the result. First, before collecting data we measure the error of the camera labels by placing the marked rod at known poses. This error bounds the smallest estimation error that the test can resolve. Second, we train the same model with the gripper pose as its only input. The difference between the two models shows how much the F/T readings add to the gripper pose. Third, in the trials of \textbf{H2} the camera records the state after every step of both controllers. The error of $f$ on these states, which the controllers visit instead of random primitives, shows how the estimator copes with this shift in distribution.
+
+\subsection{Testing \textbf{H2}}
+\label{sec:exp:h2}
+
+We compare four controllers on the same 100 start--target pairs, running each controller five times per pair. The full RL policy observes proprioception, the raw F/T measurement and the explicit state estimates that the estimation model of \cref{sec:exp:h1} computes from $f$.
+Two ablated RL policies are trained in the same way but with fewer inputs: one observes proprioception and $f$ without the explicit estimates, and the other observes proprioception only.
+The fourth controller is the inverse-Jacobian baseline.
+% The trials of a pair run back to back in random order, and the F/T sensor is tared before each trial, so that sensor drift and wear of the rod affect all controllers alike.
+
+After every step, the motion capture system measures the tip pose.
+A trial succeeds once $\perr \leq \varepsilon_p = \SI{1}{\centi\metre}$ and $\terr \leq \varepsilon_\theta = \SI{5}{\degree}$.
+It fails on lost contact, a collision, a force above $f_{\max}$, or if it has not succeeded within a time limit or a maximum number of primitives.
+For each controller, we report the success rate and, over successful trials, the time to success, $\perr$ and $\terr$.
+
+Comparing the full policy with the policy that observes $f$ without the explicit estimates shows whether estimating the state from $f$ helps beyond the raw measurement.
+Comparing the latter with the proprioception-only policy shows whether F/T sensing helps at all, and comparing all RL policies with the inverse-Jacobian baseline shows the benefit of learning over a model-based controller.
+We expect F/T sensing to be crucial for success and the explicit estimates to improve it further, so that the full policy outperforms all other controllers.
+
+
+% \emph{Trials.} We compare the RL policy with the inverse-Jacobian baseline. Each controller runs once on each of the 100 start--target pairs, which gives 100 paired trials per controller. %The two trials of a pair run back to back in random order, and the F/T sensor is tared before each trial, so that sensor drift and wear of the rod affect both controllers alike.
+
+% \emph{Outcome.} After every step, the camera measures the tip pose. The trial succeeds once $\perr \leq \varepsilon_p=\SI{1}{\centi\metre}$ and $\terr\leq \varepsilon_\theta=\SI{5}{\degree}$. It fails on lost contact, on a collision, on a force above $f_{\max}$, or if it has not succeeded after a threshold time has passed or a threshold number of primitives has been executed. For each controller we report the success rate and, over the successful trials, the time to success, $\perr$, and $\terr$.
+
+% % \emph{Decision rule.} \textbf{H2} is supported if the success rate of the policy is at least $80\%$, and it exceeds that of the baseline by at least 15 percentage points, its mean time to success over the pairs on which both controllers succeed is at most $66\%$ of the baseline's, and the baseline succeeds on fewer than five pairs on which the policy fails. It is falsified otherwise.
+
+% \emph{Ablation.} We train two more RL policies in the same way and run them on the same 100 pairs. The first has only proprioception and raw F/T readings as inputs, that is, no access to the state estimation model, and the second has only proprioception readings. Comparing their success rates and times to success with those of the full policy, which also observes the raw F/T readings, shows whether the state estimation model helps beyond the raw F/T readings, and whether F/T sensing helps at all. Our hypothesis is that the F/T input is crucial for success, and the state estimation model is beneficial. We thus expect the full policy to outperform the other variants.
+
+

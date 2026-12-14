@@ -41,8 +41,8 @@
 %% Change the default here or override from the command line, e.g.
 %%   pdflatex "\def\papermode{submission}\input{main}"
 %% ---------------------------------------------------------------------------
-\providecommand*{\papermode}{draft}
-%\providecommand*{\papermode}{submission}
+% \providecommand*{\papermode}{draft}
+\providecommand*{\papermode}{submission}
 \newcommand*{\paperid}{[add your ID here]} % OpenReview paper ID (Stage 1)
 \newcommand*{\papertitle}{Haptic-Based Contact-Aided Elastic Rod Manipulation}
 
@@ -91,19 +91,19 @@
 \newif\ifanonymous
 \newif\ifshownotes
 \ifdefstring{\papermode}{submission}{\anonymoustrue\shownotesfalse}{%
-  \ifdefstring{\papermode}{camera}{\anonymousfalse\shownotesfalse}{%
-    \anonymousfalse\shownotestrue}}% draft (also the fallback)
+	\ifdefstring{\papermode}{camera}{\anonymousfalse\shownotesfalse}{%
+		\anonymousfalse\shownotestrue}}% draft (also the fallback)
 \typeout{*** Paper mode: \papermode}
 
 %% PDF metadata (must be anonymous in the review stages)
 \hypersetup{
-  pdftitle    = {\papertitle},
-  pdfkeywords = {deformable linear objects; elastic rods; contact; haptic sensing; manipulation},
+	pdftitle    = {\papertitle},
+	pdfkeywords = {deformable linear objects; elastic rods; contact; haptic sensing; manipulation},
 }
 \ifanonymous
-  \hypersetup{pdfauthor={}}
+\hypersetup{pdfauthor={}}
 \else
-  \hypersetup{pdfauthor={Stav Ashur, Yuval Cassuto, Avishai Sintov}}
+\hypersetup{pdfauthor={Stav Ashur, Yuval Cassuto, Avishai Sintov}}
 \fi
 
 %% ---------------------------------------------------------------------------
@@ -113,7 +113,7 @@
 \definecolor{notecolor}{RGB}{200,0,0}
 \definecolor{outlinecolor}{RGB}{0,70,150}
 \DeclareRobustCommand{\draftnote}[3]{%
-  \ifshownotes\textcolor{#1}{[\textbf{#2:} #3]}\else\ifhmode\unskip\fi\fi}
+	\ifshownotes\textcolor{#1}{[\textbf{#2:} #3]}\else\ifhmode\unskip\fi\fi}
 \newcommand{\todo}[1]{\draftnote{notecolor}{TODO}{#1}}
 \newcommand{\stav}[1]{\draftnote{orange}{Stav}{#1}}
 \newcommand{\yuval}[1]{\draftnote{teal}{Yuval}{#1}}
@@ -124,17 +124,17 @@
 %% are easy to spot, and non-draft builds log how many are left.
 \newcounter{outlineblocks}
 \newenvironment{outline}{%
-  \stepcounter{outlineblocks}\par\color{outlinecolor}\begin{itemize}}%
-  {\end{itemize}}
+	\stepcounter{outlineblocks}\par\color{outlinecolor}\begin{itemize}}%
+	{\end{itemize}}
 \AtEndDocument{\ifshownotes\else\ifnum\value{outlineblocks}>0
-  \typeout{WARNING: \arabic{outlineblocks} skeleton outline block(s) left in the paper}%
-\fi\fi}
+	\typeout{WARNING: \arabic{outlineblocks} skeleton outline block(s) left in the paper}%
+	\fi\fi}
 
 %% \figplaceholder{<width>}{<height>}{<description>}: framed stand-in for a
 %% figure that does not exist yet. Replace with \includegraphics{...}.
 \newcommand{\figplaceholder}[3]{%
-  \fbox{\parbox[c][#2][c]{\dimexpr #1-2\fboxsep-2\fboxrule\relax}{%
-    \centering\footnotesize\color{outlinecolor}#3}}}
+	\fbox{\parbox[c][#2][c]{\dimexpr #1-2\fboxsep-2\fboxrule\relax}{%
+			\centering\footnotesize\color{outlinecolor}#3}}}
 
 %% ---------------------------------------------------------------------------
 %% Hypotheses and problem statements
@@ -142,12 +142,12 @@
 %%   \ref{hyp:x} prints "H1", "H2", ...
 %% ---------------------------------------------------------------------------
 \newcounter{hypothesis}
-\renewcommand{\thehypothesis}{H\arabic{hypothesis}}
+\renewcommand{\thehypothesis}{Hypothesis H\arabic{hypothesis}}
 \crefname{hypothesis}{hypothesis}{hypotheses}
 \newenvironment{hypothesis}[1][]{%
-  \par\smallskip\refstepcounter{hypothesis}\noindent
-  \textbf{\thehypothesis\ifstrempty{#1}{}{ (#1)}:}\hspace{0.5em}\itshape\ignorespaces}%
-  {\par\smallskip}
+	\par\smallskip\refstepcounter{hypothesis}\noindent
+	\textbf{\thehypothesis\ifstrempty{#1}{}{ (#1)}:}\hspace{0.5em}\itshape\ignorespaces}%
+{\par\smallskip}
 \newtheorem{problem}{Problem}
 \crefname{problem}{Problem}{Problems}
 \newtheorem{observation}{Observation}
@@ -168,8 +168,11 @@
 \newcommand{\tip}{\mathcalb{t}}
 \newcommand{\tgoal}{\tip^*}
 \newcommand{\ee}{\mathcalb{g}}
-\newcommand{\tang}{\dot{\rod}\left(\ell\right)}
-\newcommand{\normal}{\vec{n}}
+\newcommand{\tang}{\rod'\left(\ell\right)}
+\newcommand{\normal}{\vect{n}}
+\newcommand{\dir}{\hat{\vect{d}}}
+\newcommand{\pt}{\vect{p}}
+
 
 \newcommand{\SE}[1]{\mathrm{SE}(#1)}
 \newcommand{\SO}[1]{\mathrm{SO}(#1)}
@@ -201,46 +204,48 @@
 \newcommand{\cf}{cf.\xspace}
 
 \begin{document}
-
-\title{\papertitle}
-
-\ifanonymous
-  % Author block required by the RSS template for anonymous review
-  \author{Author Names Omitted for Anonymous Review. Paper-ID \paperid}
-\else
-  \author{\authorblockN{Stav Ashur, Yuval Cassuto, and Avishai Sintov}
-  \authorblockA{Tel Aviv University, Tel Aviv, Israel}}
-  % TODO (camera-ready): departments and e-mail addresses
-\fi
-
-\maketitle
-
-\begin{abstract}
-Sensors and devices such as cameras and brushes can be mounted on the tips of elastic rods and other deformable linear objects (DLOs). This extends the reach of these devices, which can then be steered through constrained spaces, and allows a robot to operate on and inspect hard-to-reach targets. However, manipulating elastic rods is difficult. The robot holds only the far end of the rod, and inside enclosed spaces the rod is often hidden from cameras. %Manipulation methods typically either avoid contact between the grasped object and the environment, make light contact in the vicinity of a port or an opening when attempting an insertion task, or, in cable routing, make contact between a DLO and fixtures designed specifically to receive it.
-We draw on continuum and soft robotics, where contact with the environment exploited to change the robot's direction. Unlike a grasped rod, continuum robots are actuated along their length, and their shape can be measured, e.g., by embedded sensors or, in surgical settings, by external imaging. We propose a contact-aided method that steers the tip of a grasped elastic rod to a target without seeing it.
-
-To compensate for the missing actuation, motion primitives use contact with an obstacle edge to reach otherwise impossible tip poses. They slide the contact point along the edge, advance or retract the tip, and rotate the endeffector. To compensate for the missing shape sensing, a reinforcement-learning policy selects among these primitives based on proprioception on haptic readings from a wrist force/torque sensor. %Such readings have been shown, theoretically and in practice, to carry much of the information needed to determine the shape of DLOs in many settings. A camera is used only during training.
-We will evaluate the method on a robot that steers a Nitinol rod to target tip poses that are unreachable without contact, compare it against baselines, and perform an ablation study.
-\end{abstract}
-
-\IEEEpeerreviewmaketitle
-
-%% Sections, in order
-\input{sections/1_intro}
-\input{sections/2_related_work}
-\input{sections/3_preliminaries}
-\input{sections/4_method}
-\input{sections/5_experiments}
-\input{sections/6_conclusion}
-
-%% Acknowledgments are not allowed in the anonymous submission.
-\ifanonymous\else
-\section*{Acknowledgments}
-\todo{Funding and acknowledgments (camera-ready only).}
-\fi
-
-%% Use plainnat to work nicely with natbib (RSS template).
-\bibliographystyle{plainnat}
-\bibliography{references}
-
+	
+	\title{\papertitle}
+	
+	\ifanonymous
+	% Author block required by the RSS template for anonymous review
+	\author{Author Names Omitted for Anonymous Review. Paper-ID \paperid}
+	\else
+	\author{\authorblockN{Stav Ashur, Yuval Cassuto, and Avishai Sintov}
+		\authorblockA{Tel Aviv University, Tel Aviv, Israel}}
+	% TODO (camera-ready): departments and e-mail addresses
+	\fi
+	
+	\maketitle
+	
+	\begin{abstract}
+		Sensors and devices such as cameras and brushes can be mounted on the tips of elastic rods and other deformable linear objects (DLOs). This extends the reach of these devices, which can then be steered through constrained spaces, and allows a robot to inspect and operate on hard-to-reach targets. However, steering such a rod is difficult. The robot holds only one end of the rod, and inside enclosed spaces the rod is often occluded.  Continuum robots overcome similar limitations by exploiting contact with the environment, but they are actuated along their length and their shape is measured by embedded sensors or external imaging. 
+		% We draw on continuum and soft robotics, where contact with the environment is exploited to change the robot's direction. Unlike a grasped rod, continuum robots are actuated along their length, and their shape can be measured, e.g., by embedded sensors or, in surgical settings, by external imaging. 
+		We hypothesize that a robot can do without both, and steer the tip of a grasped elastic rod to target poses that are unreachable without contact, by pressing the rod against an obstacle edge and relying on haptic feedback instead of vision. The contact point then acts as an ad-hoc joint, and the readings of a wrist Force/Torque (F/T) sensor, together with proprioception, carry enough information to infer the rod's state, as is known for DLOs grasped at both ends. We test this hypothesis in two steps. First, we train a model that estimates the tip pose and the contact point from F/T readings and proprioception. Second, we train a reinforcement-learning policy that sequences motion primitives keeping the rod in contact with the edge, using a teacher-student scheme in which a camera and a motion capture system provide privileged information during training only. We will evaluate the policy on a robot that steers a Nitinol rod, compare it with an inverse-Jacobian controller that uses the same sensing, and assess the role of state estimation in an ablation study.
+		
+		
+		% We propose a contact-aided method that steers the tip of a grasped elastic rod to a target without seeing it. To compensate for the missing actuation, motion primitives use contact with an obstacle edge to reach otherwise impossible tip poses. To compensate for the missing shape sensing, a reinforcement-learning (RL) policy selects among these primitives based on proprioception and haptic readings from a wrist force/torque sensor. Such readings are known to carry much of the information needed to determine the shape of DLOs grasped at both ends. We test this for a rod grasped at one end and in contact with an environment edge by training a state-estimation model. The model will be used by the RL policy, but is of independent interest. We will evaluate the policy on a robot that steers a Nitinol rod to target tip poses that are unreachable without contact, compare it against a baseline, and perform an ablation study.
+	\end{abstract}
+	
+	\IEEEpeerreviewmaketitle
+	
+	%% Sections, in order
+	\input{sections/1_intro}
+	\input{sections/2_related_work}
+	\input{sections/3_preliminaries}
+	\input{sections/4_method}
+	\input{sections/5_experiments}
+	% \input{sections/6_conclusion}
+	
+	%% Acknowledgments are not allowed in the anonymous submission.
+	\ifanonymous\else
+	\section*{Acknowledgments}
+	\todo{Funding and acknowledgments (camera-ready only).}
+	\fi
+	
+	%% Use plainnat to work nicely with natbib (RSS template).
+	\pagebreak
+	\bibliographystyle{plainnat}
+	\bibliography{references}
+	
 \end{document}
