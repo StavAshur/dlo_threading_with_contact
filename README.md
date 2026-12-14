@@ -5,7 +5,7 @@ Claude-safety layers (it must never move the robot): ../env/safety/SAFETY.md.
 Robot: Yaskawa Motoman sda10f
 Controller: fs100
 
-- Switch to anagement mode SYSTEM INFO (main menu) -> SECURITY, password is 99999999
+- Switch to management mode SYSTEM INFO (main menu) -> SECURITY, password is 99999999
 
 - When an error pops in the pendant use CANCEL key (top right of the pendant next to SELECT) to continue
 

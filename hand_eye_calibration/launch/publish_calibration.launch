@@ -1,0 +1,10 @@
+<launch>
+  <!-- Publishes base_link -> camera_calib_optical_frame from the saved calibration result. -->
+  <arg name="file" default="$(find hand_eye_calibration)/config/hand_eye_result.yaml"/>
+  <!-- parent:=base (default) or parent:=attach (relative to the arm frame the camera is mounted on) -->
+  <arg name="parent" default="base"/>
+  <node pkg="hand_eye_calibration" type="publish_calibration.py" name="publish_calibration" output="screen">
+    <param name="file" value="$(arg file)"/>
+    <param name="parent" value="$(arg parent)"/>
+  </node>
+</launch>

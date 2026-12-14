@@ -1,0 +1,11 @@
+# ChArUco board description. MUST match the printed board exactly.
+# !!! The numbers below are PLACEHOLDERS. Count the squares and measure with calipers, then edit. !!!
+# A wrong square_length shows up as a scale error in the result.
+board:
+  dictionary: DICT_4X4_50   # ArUco marker family printed on the board (4x4 bits)
+  squares_x: 7              # number of squares along the board's width
+  squares_y: 5              # number of squares along the board's height
+  square_length: 0.034      # side of one chessboard square, METERS (measure it!)
+  marker_length: 0.026      # side of one ArUco marker, METERS (measure it!)
+  min_corners: 8            # ignore detections with fewer ChArUco corners than this
+  max_reproj_rms: 1.5       # refuse to save a pose whose reprojection error (pixels) is larger

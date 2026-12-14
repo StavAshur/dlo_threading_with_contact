@@ -84,7 +84,7 @@ Everything ROS runs in [box]. Open a NEW [box] terminal after any build.
 ================== Camera: RealSense D435 ==========================
 - Must be on a USB 3 link. Check [host]:
     lsusb -t
-  The camera must show 5000M (480M = USB 2: unstable, no frames). Use the ZED 2's USB-C cable, plugged firmly into a rear USB 3 port.
+  The camera must show 5000M (480M = USB 2: unstable, no frames).
 - Start the camera [box]:
     roslaunch realsense2_camera rs_camera.launch
 - View the image [box, second terminal]:
@@ -98,6 +98,32 @@ Everything ROS runs in [box]. Open a NEW [box] terminal after any build.
 
 - ZED 2 / ZED Mini: NOT set up (current ZED SDK needs an NVIDIA GPU with compute capability >= 7.5; this PC has a GT 730).
 - Old ArUco script (aruco_zed_detector) still reads ZED topics and needs OpenCV >= 4.7: not adapted to the D435 yet.
+
+
+================== Hand-eye calibration (fixed camera + ChArUco board on gripper) ==========================
+- Details and the explanation of each step: hand_eye_calibration/README.md
+- One-time [host], make scripts executable, then build [box]:
+    chmod +x ~/catkin_ws/src/hand_eye_calibration/scripts/*.py
+    cd ~/catkin_ws && catkin build hand_eye_calibration
+- Board numbers (squares, sizes in METERS) must match the printed board: hand_eye_calibration/config/charuco.yaml
+- Needs running: camera (rs_camera.launch) + robot state view-only (robot_state_visualize_sda10f.launch).
+- Capture samples [box] (robot is moved by hand from the pendant, SPACE saves a sample, u undo, q quit):
+    roslaunch hand_eye_calibration capture.launch tool_frame:=arm_left_link_tool0      (or arm_right_link_tool0)
+- Camera mounted on the (still) RIGHT arm, board on the LEFT gripper: capture with
+    roslaunch hand_eye_calibration capture.launch tool_frame:=arm_left_link_tool0 attach_frame:=arm_right_link_tool0
+  and publish with  parent:=attach  (camera then follows the right arm if it is re-posed):
+    roslaunch hand_eye_calibration publish_calibration.launch parent:=attach
+- Ruler-measured camera pose instead of a calibration (cm-level accuracy), camera on the right arm [box]:
+    roslaunch hand_eye_calibration manual_camera_mount.launch x:=0.05 y:=0.0 z:=0.10 roll:=0 pitch:=0 yaw:=0
+  (numbers are examples: meters / radians in the axes of arm_right_link_tool0; check in RViz with a TF display)
+- Tune the manual camera pose by eye with sliders (RViz open; do not run manual_camera_mount.launch at the same time) [box]:
+    python3 ~/catkin_ws/src/hand_eye_calibration/scripts/tune_camera_mount.py
+  Press s in the slider window to print the final manual_camera_mount.launch command.
+- Compute [box]:
+    rosrun hand_eye_calibration compute_hand_eye.py ~/catkin_ws/calib_data/<session>
+    cp ~/catkin_ws/calib_data/<session>/hand_eye_result.yaml ~/catkin_ws/src/hand_eye_calibration/config/
+- Publish the camera pose to TF (base_link -> camera_calib_optical_frame) [box]:
+    roslaunch hand_eye_calibration publish_calibration.launch
 
 
 ================== Saving work (git) ==========================

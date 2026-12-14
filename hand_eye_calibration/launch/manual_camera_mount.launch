@@ -1,0 +1,26 @@
+<launch>
+  <!-- MANUAL (ruler-measured) camera pose instead of a calibration.
+       Publishes parent -> camera_link, where parent is the arm frame the camera is bolted to.
+       The RealSense driver (rs_camera.launch) already publishes camera_link -> all optical frames, so
+       after this, camera_color_optical_frame is part of the robot's TF tree.
+       Translation in meters, expressed in the PARENT frame's axes.
+       Orientation: either roll/pitch/yaw (radians, default) or, with use_quat:=true, the quaternion qx qy qz qw. -->
+  <arg name="parent" default="arm_right_link_tool0"/>
+  <arg name="child" default="camera_link"/>
+  <arg name="x" default="0.0"/>
+  <arg name="y" default="0.0"/>
+  <arg name="z" default="0.0"/>
+  <arg name="roll" default="0.0"/>
+  <arg name="pitch" default="0.0"/>
+  <arg name="yaw" default="0.0"/>
+  <arg name="use_quat" default="false"/>
+  <arg name="qx" default="0.0"/>
+  <arg name="qy" default="0.0"/>
+  <arg name="qz" default="0.0"/>
+  <arg name="qw" default="1.0"/>
+
+  <node unless="$(arg use_quat)" pkg="tf2_ros" type="static_transform_publisher" name="manual_camera_mount"
+        args="$(arg x) $(arg y) $(arg z) $(arg yaw) $(arg pitch) $(arg roll) $(arg parent) $(arg child)"/>
+  <node if="$(arg use_quat)" pkg="tf2_ros" type="static_transform_publisher" name="manual_camera_mount"
+        args="$(arg x) $(arg y) $(arg z) $(arg qx) $(arg qy) $(arg qz) $(arg qw) $(arg parent) $(arg child)"/>
+</launch>

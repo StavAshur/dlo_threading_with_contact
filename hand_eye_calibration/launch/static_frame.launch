@@ -1,0 +1,15 @@
+<launch>
+  <!-- Creates an extra helper frame fixed to another frame (e.g. a gripper), with a chosen offset/orientation.
+       Meters / radians, expressed in the PARENT's axes. With all zeros the new frame equals the parent.
+       Example: roslaunch hand_eye_calibration static_frame.launch child:=right_gripper_axes yaw:=1.5708 -->
+  <arg name="parent" default="arm_right_link_tool0"/>
+  <arg name="child" default="right_gripper_axes"/>
+  <arg name="x" default="0.0"/>
+  <arg name="y" default="0.0"/>
+  <arg name="z" default="0.0"/>
+  <arg name="roll" default="0.0"/>
+  <arg name="pitch" default="0.0"/>
+  <arg name="yaw" default="0.0"/>
+  <node pkg="tf2_ros" type="static_transform_publisher" name="static_frame_$(arg child)"
+        args="$(arg x) $(arg y) $(arg z) $(arg yaw) $(arg pitch) $(arg roll) $(arg parent) $(arg child)"/>
+</launch>
