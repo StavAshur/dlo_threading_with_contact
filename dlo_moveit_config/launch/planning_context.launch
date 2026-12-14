@@ -1,0 +1,22 @@
+<launch>
+  <!-- Same as motoman_sda10f_moveit_config/launch/planning_context.launch, but the URDF and SRDF are the variants
+       with the rod tool stack. Joint limits and kinematics are the stock ones. -->
+  <arg name="load_robot_description" default="false"/>
+  <arg name="robot_description" default="robot_description"/>
+  <arg name="with_rod" default="true"/>
+  <arg name="ft_yaw_deg" default="-45.0"/>
+
+  <param if="$(arg load_robot_description)" name="$(arg robot_description)"
+         command="$(find xacro)/xacro '$(find dlo_description)/urdf/sda10f_rod.xacro' with_rod:=$(arg with_rod) ft_yaw_deg:=$(arg ft_yaw_deg)"/>
+
+  <param name="$(arg robot_description)_semantic"
+         command="$(find xacro)/xacro '$(find dlo_moveit_config)/config/motoman_sda10f_rod.srdf.xacro' with_rod:=$(arg with_rod)"/>
+
+  <group ns="$(arg robot_description)_planning">
+    <rosparam command="load" file="$(find motoman_sda10f_moveit_config)/config/joint_limits.yaml"/>
+  </group>
+
+  <group ns="$(arg robot_description)_kinematics">
+    <rosparam command="load" file="$(find motoman_sda10f_moveit_config)/config/kinematics.yaml"/>
+  </group>
+</launch>

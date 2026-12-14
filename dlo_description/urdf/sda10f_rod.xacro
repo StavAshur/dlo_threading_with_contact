@@ -1,0 +1,22 @@
+<?xml version="1.0" ?>
+<!--
+  Motoman SDA10F, optionally with the tool stack (flange, F/T sensor, chuck, rod) on the LEFT arm.
+  Same joints and link names as the stock robot, so the real-robot driver and joint names are unaffected.
+
+  Arguments (xacro):
+    with_rod    true | false   attach the tool stack (default true)
+    ft_yaw_deg  yaw of the F/T measurement frame about z, relative to arm_left_link_tool0 (default -45.0)
+-->
+<robot name="motoman_sda10f" xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:arg name="with_rod" default="true"/>
+  <xacro:arg name="ft_yaw_deg" default="-45.0"/>
+
+  <xacro:include filename="$(find motoman_sda10f_support)/urdf/sda10f_macro.xacro"/>
+  <xacro:include filename="$(find dlo_description)/urdf/rod_tool.xacro"/>
+
+  <xacro:motoman_sda10f prefix=""/>
+
+  <xacro:if value="$(arg with_rod)">
+    <xacro:rod_tool parent="arm_left_link_tool0" ft_yaw="${radians($(arg ft_yaw_deg))}"/>
+  </xacro:if>
+</robot>

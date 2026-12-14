@@ -1,0 +1,10 @@
+<launch>
+  <!-- Adds floor, table and pole to the MoveIt planning scene and publishes the pole_edge TF.
+       MoveIt (move_group) must already be running, or start soon: the node waits for it.
+       Dimensions: config/environment.yaml. Does not move anything. -->
+  <arg name="config" default="$(find dlo_description)/config/environment.yaml"/>
+
+  <node name="dlo_environment" pkg="dlo_description" type="add_environment.py" output="screen">
+    <rosparam command="load" file="$(arg config)"/>
+  </node>
+</launch>

@@ -1,0 +1,39 @@
+# Experiment environment (floor, table, pole), all in the base_link frame. Units: meters.
+# Walls are NOT here: the virtual safety walls stay in yaron_plan_to_gaol/scripts/add_walls.py (run separately).
+#
+# Measured by hand; the table top was measured at 0.57 m above base_link, the table is 0.76 m high, so the floor
+# (the table's bottom) is at 0.57 - 0.76 = -0.19 m.
+# Axes: +x forward (toward the table), +y to the robot's left (the left arm side), +z up.
+
+frame: base_link
+
+floor:
+  top_z: -0.19          # = table.top_z - table.height
+  center_x: 0.5
+  center_y: 0.0
+  size_x: 3.0
+  size_y: 3.0
+  thickness: 0.1
+
+table:                  # solid box (legs not modeled)
+  x_near: 0.33          # distance from base_link to the table's near 110 cm edge
+  depth: 1.50           # along x (the 150 cm side)
+  width: 1.10           # along y (the 110 cm side)
+  height: 0.76
+  top_z: 0.57           # table top above base_link
+  y: 0.0                # table centered in front of the robot
+
+pole:                   # vertical cylinder standing on the table; its axis is the contact edge e
+  radius: 0.0075        # 1.5 cm diameter
+  height: 0.51
+  dist_from_near_edge: 0.68   # along x, from the table's near edge to the pole axis
+  y: 0.0                # ASSUMED centered; edit when measured
+
+# Pairs for which collisions are ALLOWED in the planning scene (the rod is supposed to touch the pole).
+# Add pairs here if the start state is reported in collision (e.g. a base link against the floor).
+acm_allow:
+  - [rod_link, pole]
+
+# Seconds between checks that the objects are still in the planning scene (re-added after a move_group restart).
+# 0 = add once and only keep the TF alive.
+recheck_period: 2.0

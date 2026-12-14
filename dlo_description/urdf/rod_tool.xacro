@@ -1,0 +1,130 @@
+<?xml version="1.0"?>
+<!--
+  Tool stack on the left arm of the SDA10F: flange -> F/T sensor -> chuck -> Nitinol rod.
+  Everything is rigid (fixed joints). The +z axis of the parent (arm_left_link_tool0) points forward, along the rod.
+
+  Distances along +z from the parent frame (tool0):
+      0.00 - 0.05   flange          cylinder, diameter 0.08
+      0.05 - 0.08   F/T sensor      cylinder, diameter 0.08 (Bota SenseONE)
+      0.08 - 0.18   chuck           cone, base diameter 0.08 (at the sensor), narrowing to the rod diameter
+      0.18 - 0.83   rod             cylinder, diameter 0.0025, 0.65 m sticks out of the chuck
+
+  Frames defined here:
+      rod_flange_link      flange body, at tool0
+      ft_sensor_base_link  sensor body (same orientation as tool0)
+      ft_sensor_frame      F/T measurement frame: centre of the sensor, rotated about z by ft_yaw
+                           (UNVERIFIED: "45 degrees clockwise relative to the end effector"; the sign depends on
+                           the viewing direction, see ft_yaw_deg in sda10f_rod.xacro)
+      chuck_link           chuck cone body
+      rod_base_link        D(0) in the paper: where the rod leaves the chuck, z along the rod, same orientation as tool0
+      rod_link             rod body (thin cylinder)
+      rod_tip_link         D(L) of the STRAIGHT rod (the real tip moves when the rod bends)
+-->
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:property name="flange_d" value="0.08"/>
+  <xacro:property name="flange_h" value="0.05"/>
+  <xacro:property name="sensor_d" value="0.08"/>
+  <xacro:property name="sensor_h" value="0.03"/>
+  <xacro:property name="chuck_h"  value="0.10"/>
+  <xacro:property name="rod_len"  value="0.65"/>
+  <xacro:property name="rod_d"    value="0.0025"/>
+
+  <xacro:macro name="rod_tool" params="parent ft_yaw">
+
+    <!-- Flange -->
+    <link name="rod_flange_link">
+      <visual>
+        <origin xyz="0 0 ${flange_h/2}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${flange_d/2}" length="${flange_h}"/></geometry>
+        <material name="rod_flange_grey"><color rgba="0.60 0.60 0.65 1.0"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${flange_h/2}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${flange_d/2}" length="${flange_h}"/></geometry>
+      </collision>
+    </link>
+    <joint name="rod_flange_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="rod_flange_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <!-- F/T sensor body -->
+    <link name="ft_sensor_base_link">
+      <visual>
+        <origin xyz="0 0 ${sensor_h/2}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${sensor_d/2}" length="${sensor_h}"/></geometry>
+        <material name="rod_sensor_dark"><color rgba="0.15 0.15 0.18 1.0"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${sensor_h/2}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${sensor_d/2}" length="${sensor_h}"/></geometry>
+      </collision>
+    </link>
+    <joint name="ft_sensor_base_joint" type="fixed">
+      <parent link="rod_flange_link"/>
+      <child link="ft_sensor_base_link"/>
+      <origin xyz="0 0 ${flange_h}" rpy="0 0 0"/>
+    </joint>
+
+    <!-- F/T measurement frame (frame only, no geometry): sensor centre, rotated about z -->
+    <link name="ft_sensor_frame"/>
+    <joint name="ft_sensor_frame_joint" type="fixed">
+      <parent link="ft_sensor_base_link"/>
+      <child link="ft_sensor_frame"/>
+      <origin xyz="0 0 ${sensor_h/2}" rpy="0 0 ${ft_yaw}"/>
+    </joint>
+
+    <!-- Chuck: cone mesh, base (diameter 0.08) at z=0 of the link, tip at z=chuck_h -->
+    <link name="chuck_link">
+      <visual>
+        <geometry><mesh filename="package://dlo_description/meshes/chuck_cone.stl"/></geometry>
+        <material name="rod_chuck_steel"><color rgba="0.45 0.47 0.50 1.0"/></material>
+      </visual>
+      <collision>
+        <geometry><mesh filename="package://dlo_description/meshes/chuck_cone.stl"/></geometry>
+      </collision>
+    </link>
+    <joint name="chuck_joint" type="fixed">
+      <parent link="ft_sensor_base_link"/>
+      <child link="chuck_link"/>
+      <origin xyz="0 0 ${sensor_h}" rpy="0 0 0"/>
+    </joint>
+
+    <!-- D(0): where the rod leaves the chuck (frame only) -->
+    <link name="rod_base_link"/>
+    <joint name="rod_base_joint" type="fixed">
+      <parent link="chuck_link"/>
+      <child link="rod_base_link"/>
+      <origin xyz="0 0 ${chuck_h}" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Rod -->
+    <link name="rod_link">
+      <visual>
+        <origin xyz="0 0 ${rod_len/2}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${rod_d/2}" length="${rod_len}"/></geometry>
+        <material name="rod_nitinol"><color rgba="0.20 0.45 0.85 1.0"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${rod_len/2}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${rod_d/2}" length="${rod_len}"/></geometry>
+      </collision>
+    </link>
+    <joint name="rod_joint" type="fixed">
+      <parent link="rod_base_link"/>
+      <child link="rod_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <!-- D(L) of the straight rod (frame only) -->
+    <link name="rod_tip_link"/>
+    <joint name="rod_tip_joint" type="fixed">
+      <parent link="rod_base_link"/>
+      <child link="rod_tip_link"/>
+      <origin xyz="0 0 ${rod_len}" rpy="0 0 0"/>
+    </joint>
+
+  </xacro:macro>
+</robot>

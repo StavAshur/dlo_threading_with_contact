@@ -1,0 +1,52 @@
+<launch>
+  <!-- REAL ROBOT (or sim:=true for the industrial simulator): MoveIt for the SDA10F with the rod tool stack, using the
+       ROS-Industrial interface. Variant of motoman_sda10f_moveit_config/launch/moveit_planning_execution.launch:
+       same driver and controller manager, but the URDF/SRDF include the rod, and the experiment environment is
+       added to the planning scene. The warehouse database is not started (db:=true to start it).
+       THIS FILE CONNECTS TO THE ROBOT CONTROLLER AND IS RUN BY THE USER ONLY.
+       Usage: see src/project_information.txt (same arguments as the stock file). -->
+  <rosparam command="load" file="$(find motoman_sda10f_support)/config/joint_names_sda10f.yaml"/>
+
+  <arg name="sim" default="false" />
+  <arg name="robot_ip" unless="$(arg sim)" />
+  <arg name="controller" unless="$(arg sim)" />
+  <arg name="with_rod" default="true"/>
+  <arg name="ft_yaw_deg" default="-45.0"/>
+  <arg name="environment" default="true" doc="add floor, table and pole to the planning scene"/>
+  <arg name="db" default="false"/>
+
+  <include file="$(find dlo_moveit_config)/launch/planning_context.launch" >
+    <arg name="load_robot_description" value="true" />
+    <arg name="with_rod" value="$(arg with_rod)"/>
+    <arg name="ft_yaw_deg" value="$(arg ft_yaw_deg)"/>
+  </include>
+
+  <!-- simulator -->
+  <group if="$(arg sim)">
+    <include file="$(find industrial_robot_simulator)/launch/robot_interface_simulator.launch" />
+  </group>
+
+  <!-- real robot interface nodes (robot_state, motion interface, joint trajectory action) -->
+  <group unless="$(arg sim)">
+    <include file="$(find motoman_sda10f_support)/launch/robot_interface_streaming_sda10f.launch" >
+      <arg name="robot_ip" value="$(arg robot_ip)"/>
+      <arg name="controller" value="$(arg controller)"/>
+    </include>
+  </group>
+
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" />
+
+  <include file="$(find dlo_moveit_config)/launch/move_group.launch">
+    <arg name="publish_monitored_planning_scene" value="true" />
+    <arg name="with_rod" value="$(arg with_rod)"/>
+    <arg name="ft_yaw_deg" value="$(arg ft_yaw_deg)"/>
+  </include>
+
+  <include file="$(find motoman_sda10f_moveit_config)/launch/moveit_rviz.launch">
+    <arg name="config" value="true"/>
+  </include>
+
+  <include file="$(find motoman_sda10f_moveit_config)/launch/default_warehouse_db.launch" if="$(arg db)"/>
+
+  <include file="$(find dlo_description)/launch/environment.launch" if="$(arg environment)"/>
+</launch>

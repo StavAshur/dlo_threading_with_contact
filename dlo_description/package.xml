@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>dlo_description</name>
+  <version>0.1.0</version>
+  <description>
+    Robot description for the rod-steering experiments: the SDA10F with an F/T sensor, flange, chuck and
+    Nitinol rod on the left arm (xacro), plus the experiment environment (floor, table, pole) for the
+    MoveIt planning scene. Nothing in this package moves the robot.
+  </description>
+  <maintainer email="none@example.com">maintainer</maintainer>
+  <license>BSD-3-Clause</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>moveit_msgs</exec_depend>
+  <exec_depend>motoman_sda10f_support</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>shape_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>xacro</exec_depend>
+
+  <export>
+    <architecture_independent/>
+  </export>
+</package>

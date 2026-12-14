@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>dlo_moveit_config</name>
+  <version>0.1.0</version>
+  <description>
+    MoveIt configuration for the SDA10F with the F/T sensor, flange, chuck and Nitinol rod on the left arm
+    (variant of motoman_sda10f_moveit_config, which stays untouched). Launch files for simulation (fake
+    controllers) and for the real robot. The real-robot launch file is run by the user only.
+  </description>
+  <maintainer email="none@example.com">maintainer</maintainer>
+  <license>BSD-3-Clause</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <exec_depend>dlo_description</exec_depend>
+  <exec_depend>industrial_robot_simulator</exec_depend>
+  <exec_depend>joint_state_publisher</exec_depend>
+  <exec_depend>motoman_sda10f_moveit_config</exec_depend>
+  <exec_depend>motoman_sda10f_support</exec_depend>
+  <exec_depend>moveit_planners_ompl</exec_depend>
+  <exec_depend>moveit_ros_move_group</exec_depend>
+  <exec_depend>moveit_ros_visualization</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>rviz</exec_depend>
+  <exec_depend>xacro</exec_depend>
+
+  <export>
+    <architecture_independent/>
+  </export>
+</package>

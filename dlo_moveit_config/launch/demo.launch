@@ -1,0 +1,38 @@
+<launch>
+  <!-- SIMULATION with fake controllers (no robot): RViz + MoveIt for the SDA10F with the rod tool stack, plus the
+       experiment environment (floor, table, pole). Variant of motoman_sda10f_moveit_config/launch/demo.launch. -->
+  <arg name="with_rod" default="true"/>
+  <arg name="ft_yaw_deg" default="-45.0"/>
+  <arg name="environment" default="true" doc="add floor, table and pole to the planning scene"/>
+  <arg name="debug" default="false" />
+
+  <include file="$(find dlo_moveit_config)/launch/planning_context.launch">
+    <arg name="load_robot_description" value="true"/>
+    <arg name="with_rod" value="$(arg with_rod)"/>
+    <arg name="ft_yaw_deg" value="$(arg ft_yaw_deg)"/>
+  </include>
+
+  <!-- No robot: publish fake joint states -->
+  <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher">
+    <param name="/use_gui" value="false"/>
+    <rosparam param="/source_list">[/move_group/fake_controller_joint_states]</rosparam>
+  </node>
+
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" respawn="true" output="screen" />
+
+  <include file="$(find dlo_moveit_config)/launch/move_group.launch">
+    <arg name="allow_trajectory_execution" value="true"/>
+    <arg name="fake_execution" value="true"/>
+    <arg name="info" value="true"/>
+    <arg name="debug" value="$(arg debug)"/>
+    <arg name="with_rod" value="$(arg with_rod)"/>
+    <arg name="ft_yaw_deg" value="$(arg ft_yaw_deg)"/>
+  </include>
+
+  <include file="$(find motoman_sda10f_moveit_config)/launch/moveit_rviz.launch">
+    <arg name="config" value="true"/>
+    <arg name="debug" value="$(arg debug)"/>
+  </include>
+
+  <include file="$(find dlo_description)/launch/environment.launch" if="$(arg environment)"/>
+</launch>
