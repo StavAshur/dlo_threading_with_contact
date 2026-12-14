@@ -4,7 +4,7 @@
   <arg name="load_robot_description" default="false"/>
   <arg name="robot_description" default="robot_description"/>
   <arg name="with_rod" default="true"/>
-  <arg name="ft_yaw_deg" default="-45.0"/>
+  <arg name="ft_yaw_deg" default="-135.0"/>
 
   <param if="$(arg load_robot_description)" name="$(arg robot_description)"
          command="$(find xacro)/xacro '$(find dlo_description)/urdf/sda10f_rod.xacro' with_rod:=$(arg with_rod) ft_yaw_deg:=$(arg ft_yaw_deg)"/>

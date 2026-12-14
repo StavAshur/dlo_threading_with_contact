@@ -3,7 +3,7 @@
        (The stock file cannot be reused: it reloads the stock SRDF and would drop the extra collision pairs.)
        The pipeline, controller-manager and sensor-manager sub-files are the stock ones. -->
   <arg name="with_rod" default="true"/>
-  <arg name="ft_yaw_deg" default="-45.0"/>
+  <arg name="ft_yaw_deg" default="-135.0"/>
 
   <include file="$(find dlo_moveit_config)/launch/planning_context.launch">
     <arg name="with_rod" value="$(arg with_rod)"/>

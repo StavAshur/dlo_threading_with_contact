@@ -13,8 +13,7 @@
       rod_flange_link      flange body, at tool0
       ft_sensor_base_link  sensor body (same orientation as tool0)
       ft_sensor_frame      F/T measurement frame: centre of the sensor, rotated about z by ft_yaw
-                           (UNVERIFIED: "45 degrees clockwise relative to the end effector"; the sign depends on
-                           the viewing direction, see ft_yaw_deg in sda10f_rod.xacro)
+                           (default -135 degrees relative to tool0, as measured; see ft_yaw_deg in sda10f_rod.xacro)
       chuck_link           chuck cone body
       rod_base_link        D(0) in the paper: where the rod leaves the chuck, z along the rod, same orientation as tool0
       rod_link             rod body (thin cylinder)

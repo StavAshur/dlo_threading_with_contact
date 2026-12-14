@@ -164,7 +164,8 @@ Packages (all new; the stock `motoman` submodule is untouched):
 Tool stack along +z of `arm_left_link_tool0` (rod points along +z): flange 0-0.05 (diameter 0.08), Bota 0.05-0.08
 (diameter 0.08), chuck cone 0.08-0.18 (base diameter 0.08, narrowing to the rod), rod 0.18-0.83 (diameter 2.5 mm,
 **L = 0.65 m**). Frames: `rod_base_link` = D(0) (18 cm from tool0), `rod_tip_link` = tip of the STRAIGHT rod,
-`ft_sensor_frame` = sensor centre rotated by `ft_yaw_deg` (default -45; the sign is **unverified**).
+`ft_sensor_frame` = sensor centre rotated about z by `ft_yaw_deg` = **-135 deg** relative to tool0 (measured by Stav,
+2026-12-14; the earlier -45 and 135 were sign mix-ups).
 The rod is a rigid straight collision object; collisions rod <-> pole are allowed at run time, the rest is checked.
 
 Environment (frame `base_link`, +x forward to the table, +y left, +z up):

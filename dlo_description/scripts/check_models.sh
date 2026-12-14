@@ -7,7 +7,7 @@ OUT=${TMPDIR:-/tmp}/dlo_check
 mkdir -p "$OUT"
 
 echo "== URDF with rod"
-rosrun xacro xacro "$(rospack find dlo_description)/urdf/sda10f_rod.xacro" with_rod:=true ft_yaw_deg:=-45.0 > "$OUT/rod.urdf" 2> "$OUT/rod_urdf.err"
+rosrun xacro xacro "$(rospack find dlo_description)/urdf/sda10f_rod.xacro" with_rod:=true ft_yaw_deg:=-135.0 > "$OUT/rod.urdf" 2> "$OUT/rod_urdf.err"
 echo "xacro exit: $?"; head -5 "$OUT/rod_urdf.err"
 check_urdf "$OUT/rod.urdf" 2>&1 | head -70
 

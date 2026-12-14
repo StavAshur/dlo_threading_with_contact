@@ -2,7 +2,7 @@
   <!-- SIMULATION with fake controllers (no robot): RViz + MoveIt for the SDA10F with the rod tool stack, plus the
        experiment environment (floor, table, pole). Variant of motoman_sda10f_moveit_config/launch/demo.launch. -->
   <arg name="with_rod" default="true"/>
-  <arg name="ft_yaw_deg" default="-45.0"/>
+  <arg name="ft_yaw_deg" default="-135.0"/>
   <arg name="environment" default="true" doc="add floor, table and pole to the planning scene"/>
   <arg name="debug" default="false" />
 

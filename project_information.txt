@@ -126,6 +126,27 @@ Everything ROS runs in [box]. Open a NEW [box] terminal after any build.
     roslaunch hand_eye_calibration publish_calibration.launch
 
 
+================== Rod tool + experiment environment (dlo_description, dlo_moveit_config) ==========================
+- The robot model with the flange, F/T sensor, chuck and Nitinol rod on the LEFT arm (rod along +z of arm_left_link_tool0),
+  and the environment: floor, table and the pole (its axis is the contact edge). Dimensions in
+  dlo_description/config/environment.yaml (meters, base_link frame); the tool stack in dlo_description/urdf/rod_tool.xacro.
+- One-time [host], make scripts executable, then build [box]:
+    chmod +x ~/catkin_ws/src/dlo_description/scripts/*.py ~/catkin_ws/src/dlo_description/scripts/*.sh
+    cd ~/catkin_ws && catkin build dlo_description dlo_moveit_config
+- Static check of the description (expands xacro, validates URDF, parses launch files; starts nothing) [box]:
+    bash ~/catkin_ws/src/dlo_description/scripts/check_models.sh
+- Simulation, no robot (RViz + MoveIt with the rod, floor, table and pole) [box]:
+    roslaunch dlo_moveit_config demo.launch
+- Real robot: use this INSTEAD of step 4 of "Robot: real" (same arguments), then enable motion as in step 5:
+    roslaunch dlo_moveit_config moveit_planning_execution.launch robot_ip:=192.168.255.3 controller:=fs100
+- Launch arguments (both launch files): with_rod:=false (robot without the tool stack), environment:=false (do not add
+  floor/table/pole), ft_yaw_deg:=-135.0 (yaw of the F/T measurement frame about z, relative to arm_left_link_tool0; measured).
+- The safety walls are separate: run add_walls.py as in "Robot: real".
+- After editing environment.yaml restart the launch file (the environment node reads it at start).
+- The environment node publishes the TF frame pole_edge (origin = base of the pole axis, z along the edge) and keeps the
+  objects in the planning scene (it re-adds them if MoveIt restarts). It allows collisions between rod_link and the pole only.
+
+
 ================== Saving work (git) ==========================
 - Project code (this folder) [host]:
     cd ~/catkin_ws/src && git add -A && git commit -m "message" && git push

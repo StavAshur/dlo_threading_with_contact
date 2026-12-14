@@ -5,11 +5,11 @@
 
   Arguments (xacro):
     with_rod    true | false   attach the tool stack (default true)
-    ft_yaw_deg  yaw of the F/T measurement frame about z, relative to arm_left_link_tool0 (default -45.0)
+    ft_yaw_deg  yaw of the F/T measurement frame about z, relative to arm_left_link_tool0 (default -135.0, measured)
 -->
 <robot name="motoman_sda10f" xmlns:xacro="http://ros.org/wiki/xacro">
   <xacro:arg name="with_rod" default="true"/>
-  <xacro:arg name="ft_yaw_deg" default="-45.0"/>
+  <xacro:arg name="ft_yaw_deg" default="-135.0"/>
 
   <xacro:include filename="$(find motoman_sda10f_support)/urdf/sda10f_macro.xacro"/>
   <xacro:include filename="$(find dlo_description)/urdf/rod_tool.xacro"/>
