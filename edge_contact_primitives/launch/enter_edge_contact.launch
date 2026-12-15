@@ -1,0 +1,20 @@
+<launch>
+  <!-- Enter edge contact: straight, very slow approach of the rod to the pole's edge until the F/T sensor reports contact.
+       Needs MoveIt + the environment (dlo_moveit_config demo.launch / moveit_planning_execution.launch), and for
+       use_ft:=true the Bota sensor (bota.launch).
+       execute:=false (default) is a DRY RUN: it plans and shows markers, nothing is sent to the robot.
+       execute:=true MOVES THE ROBOT. Run by the user only, E-stop within reach.
+       Other parameters and their defaults: src/edge_contact_primitives/enter_contact.py (DEFAULTS), set with
+       <param> here or with rosrun ... _name:=value. -->
+  <arg name="execute" default="false" doc="false = dry run (the robot does not move)"/>
+  <arg name="use_ft" default="true" doc="false in simulation (no F/T sensor): stops at the nominal contact position"/>
+  <arg name="speed" default="0.005" doc="m/s"/>
+  <arg name="ft_sign" default="1" doc="+1: contact force reads opposite to the motion, -1: along it"/>
+
+  <node name="enter_edge_contact" pkg="edge_contact_primitives" type="enter_edge_contact.py" output="screen">
+    <param name="execute" value="$(arg execute)"/>
+    <param name="use_ft" value="$(arg use_ft)"/>
+    <param name="speed" value="$(arg speed)"/>
+    <param name="ft_sign" value="$(arg ft_sign)"/>
+  </node>
+</launch>

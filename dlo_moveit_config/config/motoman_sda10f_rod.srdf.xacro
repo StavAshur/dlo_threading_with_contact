@@ -10,6 +10,19 @@
 
   <xacro:include filename="$(find motoman_sda10f_moveit_config)/config/motoman_sda10f.srdf"/>
 
+  <!-- Named configuration "home" of arm_left: the start of the experiments. Joint order 1_s ... 7_t,
+       values in degrees [90, 90, -60, -90, 90, 0, 0]. In MoveIt: setNamedTarget("home") / the RViz
+       Planning tab (Goal State -> home); in code: move_group.get_named_target_values("home"). -->
+  <group_state name="home" group="arm_left">
+    <joint name="arm_left_joint_1_s" value="${radians(90)}"/>
+    <joint name="arm_left_joint_2_l" value="${radians(90)}"/>
+    <joint name="arm_left_joint_3_e" value="${radians(-60)}"/>
+    <joint name="arm_left_joint_4_u" value="${radians(-90)}"/>
+    <joint name="arm_left_joint_5_r" value="${radians(90)}"/>
+    <joint name="arm_left_joint_6_b" value="${radians(0)}"/>
+    <joint name="arm_left_joint_7_t" value="${radians(0)}"/>
+  </group_state>
+
   <xacro:if value="$(arg with_rod)">
     <!-- the flange, sensor and chuck sit against the last arm link -->
     <disable_collisions link1="arm_left_link_7_t" link2="rod_flange_link" reason="Adjacent"/>

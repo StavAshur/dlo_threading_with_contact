@@ -22,6 +22,8 @@ echo "xacro exit: $?"; head -5 "$OUT/rod_srdf.err"
 echo "disable_collisions entries: $(grep -c disable_collisions "$OUT/rod.srdf")  (stock has 62)"
 echo "groups: $(grep -c '<group ' "$OUT/rod.srdf")  (stock has 9)"
 grep -n 'rod_\|chuck\|ft_sensor' "$OUT/rod.srdf"
+echo "named state home (arm_left, radians; expect 1.5708 1.5708 -1.0472 -1.5708 1.5708 0 0):"
+grep -A8 'group_state name="home"' "$OUT/rod.srdf" | grep -o 'value="[^"]*"'
 
 echo "== tool joints (z offsets from arm_left_link_tool0)"
 grep -A3 -E 'joint name="(rod_|ft_|chuck)' "$OUT/rod.urdf" | grep -E 'joint name|origin'

@@ -141,10 +141,18 @@ Everything ROS runs in [box]. Open a NEW [box] terminal after any build.
     roslaunch dlo_moveit_config moveit_planning_execution.launch robot_ip:=192.168.255.3 controller:=fs100
 - Launch arguments (both launch files): with_rod:=false (robot without the tool stack), environment:=false (do not add
   floor/table/pole), ft_yaw_deg:=-135.0 (yaw of the F/T measurement frame about z, relative to arm_left_link_tool0; measured).
+- Named configuration "home" for arm_left, joints 1..7 = [90, 90, -60, -90, 90, 0, 0] deg (start of the experiments).
+  In RViz, Planning tab -> Goal State -> choose "home" -> Plan (and Execute). In MoveIt code: set_named_target("home").
+  Defined in dlo_moveit_config/config/motoman_sda10f_rod.srdf.xacro (restart the launch file after editing).
 - The safety walls are separate: run add_walls.py as in "Robot: real".
 - After editing environment.yaml restart the launch file (the environment node reads it at start).
 - The environment node publishes the TF frame pole_edge (origin = base of the pole axis, z along the edge) and keeps the
   objects in the planning scene (it re-adds them if MoveIt restarts). It allows collisions between rod_link and the pole only.
+
+
+================== Enter edge contact (edge_contact_primitives) ==========================
+- Real robot, MOVES THE ROBOT (from the "home" configuration, MoveIt + Bota sensor running, motion enabled) [box]:
+    roslaunch edge_contact_primitives enter_edge_contact.launch execute:=true
 
 
 ================== Saving work (git) ==========================
